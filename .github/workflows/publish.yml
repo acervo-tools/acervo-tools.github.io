@@ -1,0 +1,45 @@
+# Builds the page and publishes it at https://acervo-tools.github.io on every push to main.
+name: Publish the page
+
+on:
+  push:
+    branches: [main]
+  # Also by hand, from the Actions tab.
+  workflow_dispatch:
+
+# The job that installs other people's packages can only read. The second one has the permission to publish.
+permissions:
+  contents: read
+
+# One publication at a time, and one that has already started is left to finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

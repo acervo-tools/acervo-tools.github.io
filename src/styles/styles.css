@@ -1,0 +1,1381 @@
+/* Whitewash and indigo. The only vivid colour is the one of the grain. */
+@font-face {
+  font-family: 'Archivo';
+  src: url('../fonts/archivo-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/*
+ * Fallback fonts with the measurements of our own. If the font takes its time, the cover does not move when
+ * it arrives, and further down a text seldom gains or loses a line. They are measured on the text of this
+ * page, weight by weight.
+ */
+@font-face {
+  font-family: 'Archivo fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  font-weight: 400;
+  size-adjust: 97.67%;
+  ascent-override: 89.9%;
+  descent-override: 21.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Archivo fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans');
+  font-weight: 460 500;
+  size-adjust: 98.9%;
+  ascent-override: 88.8%;
+  descent-override: 21.2%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Archivo fallback';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold');
+  font-weight: 600;
+  size-adjust: 96.3%;
+  ascent-override: 91.2%;
+  descent-override: 21.8%;
+  line-gap-override: 0%;
+}
+
+/*
+ * The text is the label, as in a museum, and the grain is the piece on show. A single typeface, small and
+ * airy, and the same place for each thing across the whole page.
+ */
+:root {
+  --whitewash: #eff3f6;
+  --white: #fff;
+  --indigo: #2337a8;
+  --indigo-deep: #10163a;
+  /* The one of each section. It changes from one to the next and only there, to show where each one ends. */
+  --background: var(--whitewash);
+
+  /*
+   * Everything written goes in a centred box. The grain knows nothing about boxes and falls from one side of
+   * the window to the other.
+   */
+  --box: 1160px;
+  --margin: max(clamp(20px, 2.8vw, 56px), 50vw - var(--box) / 2);
+  /*
+   * Each section fills the window. The menu stays at the top, covering its first strip, and the text starts
+   * below it, with some air. The program says how tall it is, and it only grows with the type much enlarged.
+   */
+  --bar: max(52px, var(--header, 0px));
+  --air: clamp(28px, 6.4svh, 72px);
+  --footer: 78px;
+
+  /* What is read, what goes with it, the sentences the page says and the headlines. */
+  --body: clamp(16px, 0.24vw + 14px, 18px);
+  --small: 0.94rem;
+  --sentence: clamp(20px, 1.6vw, 23px);
+  --headline: clamp(27px, 2.45vw, 40px);
+  /* What is said one at a time, large and in the middle of the window. */
+  --voice: clamp(33px, 3.3vw + 20.5px, 72px);
+
+  /* The ink line that draws everything that is neither grain nor thread, and the one that points things out. */
+  --stroke: 1px;
+  --thick: 3px;
+  /* Height of a control, which is what it takes to hit it with a finger. */
+  --control: 44px;
+  /* The strip where the grain appears little by little, where it comes in over an edge that is not seen. */
+  --veil: 26px;
+  /*
+   * Where the piles go below the text, their canvas starts one window further up. The grain falls in front of
+   * the text and it is never seen where it comes from. The section clips what is left over.
+   */
+  --from-above: calc(100% + 100lvh);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--whitewash);
+  color: var(--indigo-deep);
+  font-family: 'Archivo', 'Archivo fallback', system-ui, sans-serif;
+  font-size: var(--body);
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* When going from one control to another with the keyboard, none should end up under the menu. */
+  scroll-padding-top: calc(var(--bar) + 12px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .smooth-scroll {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ul {
+  margin: 0;
+}
+ul {
+  padding: 0;
+  list-style: none;
+}
+/* No single word on the last line. */
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+button {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+h1,
+h2 {
+  font-size: var(--headline);
+  font-weight: 460;
+  line-height: 1.1;
+  letter-spacing: -0.024em;
+  text-wrap: balance;
+}
+h1 {
+  /* On three lines even on the narrowest phone. */
+  font-size: clamp(min(27px, 8.1vw), 1.25vw + 1.95vh, 54px);
+}
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 10;
+  top: 8px;
+  left: var(--margin);
+  padding: 10px 16px;
+  background: var(--indigo-deep);
+  color: var(--whitewash);
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--indigo);
+  outline-offset: 4px;
+}
+.hebra :focus-visible {
+  outline-color: var(--whitewash);
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+  text-underline-offset: 0.26em;
+}
+a:hover {
+  text-decoration-thickness: 2px;
+  text-decoration-color: currentColor;
+}
+
+/* Words drawn in SVG, shown until the graphics card takes over. */
+.lettering svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  color: var(--indigo);
+}
+/* Normally the card is ready right away, so the drawing only comes out if it is late. */
+.js:not(.no-grain) :is(.lettering, .hebra__path) {
+  animation: just-in-case 1.2s step-end backwards;
+}
+@keyframes just-in-case {
+  from {
+    visibility: hidden;
+  }
+}
+.painted > .lettering,
+.painted > .hebra__path {
+  visibility: hidden;
+}
+
+.ground {
+  position: absolute;
+  inset: auto 0 0;
+}
+
+/*
+ * The header has the logo and the sections of the page at one edge of the box, and GitHub and the language at
+ * the other. It stays at the top when scrolling and covers what goes underneath, so in every section the
+ * grain comes out from its edge.
+ */
+.header {
+  position: fixed;
+  z-index: 6;
+  inset: 0 0 auto;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 0 clamp(14px, 2.6vw, 36px);
+  padding: 0 var(--margin);
+  background: var(--whitewash);
+  box-shadow: 0 var(--stroke) color-mix(in srgb, var(--indigo-deep) 14%, transparent);
+}
+/* In a very short window, such as a phone on its side, it would take up too much room, so it stays on the cover. */
+@media (max-height: 480px) {
+  .header {
+    position: absolute;
+  }
+  /* And there the word starts earlier, so that the text fits below. */
+  .cover__face {
+    --air: 14px;
+  }
+}
+.brand {
+  flex: none;
+  display: grid;
+  place-items: center start;
+  width: var(--control);
+  height: var(--control);
+  color: var(--indigo-deep);
+}
+.brand svg {
+  width: auto;
+  height: 24px;
+}
+/*
+ * The sections of the page, next to the logo and without a rule under them, because these are for going
+ * somewhere, not for doing something.
+ */
+.menu {
+  /* The logo is narrower than its place, and this way it ends up as close as one section to the next. */
+  margin: 0 auto 0 -20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 clamp(14px, 2.6vw, 36px);
+}
+.menu a {
+  display: grid;
+  place-items: center;
+  min-width: var(--control);
+  /* The full height of the header, because the mark rests on its line. */
+  min-height: 52px;
+  text-decoration: none;
+}
+.menu a:hover {
+  text-decoration: underline;
+}
+/* The section you are in. */
+.menu a[aria-current] {
+  /*
+   * With an inner shadow a grey hairline showed at the side, depending on the fraction of a pixel where the
+   * link landed.
+   */
+  background: linear-gradient(var(--indigo-deep) 0 0) bottom / 100% var(--thick) no-repeat;
+}
+/* Just GitHub's drawing, flat. Its slot is larger, to hit it with a finger. */
+.source {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--control);
+  height: 52px;
+  /* The drawing is narrower than its slot, and this way it sits on the edge of the box. */
+  margin-right: calc(0.6em - var(--control) / 2);
+  color: var(--indigo-deep);
+}
+.source svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+.source:hover {
+  color: var(--indigo);
+}
+/* The language that cannot be chosen yet, dimmer. */
+.soon {
+  color: color-mix(in srgb, var(--indigo-deep) 68%, var(--whitewash));
+}
+.languages {
+  display: flex;
+  gap: 0.6em;
+}
+/* On a phone the languages do not fit, and they cannot be chosen yet anyway. */
+@media (max-width: 599px) {
+  .languages {
+    display: none;
+  }
+  .menu {
+    margin-left: -12px;
+  }
+}
+@media (max-width: 479px) {
+  .header {
+    font-size: 0.94em;
+  }
+  .header,
+  .menu {
+    column-gap: 10px;
+  }
+}
+/* On the narrowest ones everything fits if the type goes down a point and the gaps are tightened. */
+@media (max-width: 359px) {
+  .header {
+    column-gap: 2px;
+    font-size: 0.9em;
+  }
+}
+
+/* Each section, one window. The one with more things than fit gets longer. */
+main > section {
+  min-height: 100svh;
+  background: var(--background);
+  /* Going to a section takes you to its edge, not to what the menu leaves free. */
+  scroll-margin-top: calc(-1 * (var(--bar) + 12px));
+}
+:is(.purpose, .install) {
+  --background: var(--white);
+}
+/* In a large window, the spare room is shared out above and below. The cover and Caletre do it their own way. */
+.install {
+  align-content: center;
+}
+
+/* 1. Cover */
+.cover {
+  position: relative;
+}
+/*
+ * Everything in a centred box, from top to bottom. First the word, which grows until it fills what the text
+ * leaves, then the headline, on a line almost as long, and at the end what explains it. In a short window the
+ * word shrinks so that everything fits, and in a very tall one everything stays together in the middle.
+ */
+.cover__face {
+  --width: calc(100vw - 2 * var(--margin));
+  /*
+   * The headline measures 29.5 times its type size. With a mouse, the scrollbar takes up 15 or 17 pixels that
+   * «vw» does not subtract.
+   */
+  --title: calc(var(--width) / 30.3);
+  /* «acervo» rises as far as it can be stretched, and does not go below what can be read. */
+  --minimum: max(0.18 * var(--width), min(90px, 0.32 * var(--width)));
+  --whole: calc(0.57 * var(--width));
+  --ceiling: calc(var(--bar) + var(--air));
+  --gap: clamp(28px, 5.8svh, 60px);
+  --below: max(24px, var(--air));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--gap);
+  min-height: 100svh;
+  padding: var(--ceiling) var(--margin) var(--below);
+}
+.cover__text {
+  flex: none;
+  text-align: center;
+}
+.cover__text h1 {
+  font-size: var(--title);
+}
+.cover__text p {
+  margin: calc(0.8 * var(--sentence)) auto 0;
+  /* Two even lines. */
+  max-width: 37em;
+  font-size: var(--sentence);
+  line-height: 1.4;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+/*
+ * It asks for the minimum and grows until it fills. The text always has its place and, if everything still
+ * does not fit, the cover gets longer.
+ */
+.cover__word {
+  position: relative;
+  flex: 1 0 var(--minimum);
+  max-height: var(--whole);
+}
+/* As a drawing it is not stretched, because with more room it would end up far from the menu. */
+:is(.no-js, .no-grain) .cover__face {
+  --whole: calc(0.245 * var(--width));
+}
+/* The drawing, like the grain, stays within the room there is. */
+.cover__word svg {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+/*
+ * The grain falls in front of everything, the text included, and reaches the edge of the window even if the
+ * browser hides its bars.
+ */
+.cover__face > canvas {
+  height: max(100%, 100lvh);
+}
+:is(.cover__face, .purpose__scene, .hebra__scene) > canvas {
+  z-index: 4;
+}
+/* If the graphics card is lost with grain in the air, it is not left hanging there. */
+:is(.cover__face, .purpose__scene, .hebra__scene):not(.painted) > canvas {
+  visibility: hidden;
+}
+
+/* 2. The idea, with two piles. Everything centred, and each label on the axis of its pile. */
+.purpose {
+  /* What the labels take up, which grows if the type grows. */
+  --floor: max(clamp(166px, 22svh, 214px), calc(28px + 1.3 * var(--sentence) + 5 * var(--body)));
+}
+.purpose__pane {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: clip;
+  /* A layer of its own, so that its veil does not lighten the grain coming down from the cover. */
+  isolation: isolate;
+  text-align: center;
+}
+.purpose__text {
+  position: relative;
+  z-index: 2;
+  grid-area: 1 / 1;
+  align-self: start;
+  padding: calc(var(--bar) + var(--air)) var(--margin) calc(var(--floor) + 24px);
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+:is(.purpose__text, .caletre__text, .hebra__text, .install__text) h2 {
+  font-size: calc(1.2 * var(--sentence));
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.014em;
+}
+/* The sentences, one below the other. They stay like this where the pane cannot be pinned. */
+:is(.purpose__text, .hebra__text, .install__text) p {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  font-size: max(var(--sentence), 0.55 * var(--voice));
+  font-weight: 540;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+:is(.purpose__text, .hebra__text) span {
+  max-width: 17.5em;
+  text-wrap: balance;
+}
+.purpose__scene {
+  position: relative;
+  grid-area: 1 / 1;
+}
+/* Below each pile, what it is. With very large type on a phone, one after the other. */
+.purpose .ground {
+  min-height: var(--floor);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5em, 1fr));
+  gap: 24px;
+  padding: 22px var(--margin) 18px;
+}
+.pile {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 6px;
+}
+.pile h3 {
+  margin: 0;
+  font-weight: 540;
+  font-size: var(--sentence);
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+.pile p {
+  max-width: 21em;
+  line-height: 1.42;
+  text-wrap: balance;
+}
+/* The grain comes in over the top edge, and it is not cut off there either. */
+:is(.purpose__pane, .hebra__pane)::before {
+  content: '';
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  height: var(--veil);
+  background: linear-gradient(var(--background), transparent);
+}
+/*
+ * The pane stays still while you scroll down, and it is your scrolling that pours the grain. Only where it
+ * fits whole. In a short window, or with very large type, it goes past like the others.
+ */
+@media screen and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .js:not(.no-grain) .purpose:not(.too-tall) {
+    height: 280svh;
+    /*
+     * The menu takes you to the end of the run. There it plays by itself, and scrolling on already brings the
+     * next one.
+     */
+    scroll-margin-top: calc(-1 * (var(--bar) + 12px) - 180svh);
+  }
+  .js:not(.no-grain) .hebra:not(.too-tall) {
+    height: 480svh;
+    /* To the end as well. */
+    scroll-margin-top: calc(-1 * (var(--bar) + 12px) - 380svh);
+  }
+  .js:not(.no-grain) :is(.purpose, .hebra):not(.too-tall) > :is(.purpose__pane, .hebra__pane) {
+    position: sticky;
+    top: 0;
+  }
+  /*
+   * All of them in the same place, showing the one whose turn it is. The program asks for it, and without the
+   * program they can all be read.
+   */
+  :is(.purpose, .hebra):not(.too-tall) .one-at-a-time {
+    font-size: var(--voice);
+    font-weight: 560;
+    line-height: 1.05;
+    letter-spacing: -0.032em;
+  }
+  :is(.purpose, .hebra):not(.too-tall) .one-at-a-time span {
+    grid-area: 1 / 1;
+    transition: opacity 0.4s 0.16s, translate 0.5s 0.16s;
+  }
+  :is(.purpose, .hebra):not(.too-tall) .one-at-a-time .quiet {
+    opacity: 0;
+    translate: 0 14px;
+    transition: opacity 0.24s, translate 0s 0.24s;
+  }
+  .pile {
+    transition: color 0.5s;
+  }
+  /* Dimmed, but readable. */
+  .purpose:not(.too-tall) .unlit {
+    color: color-mix(in srgb, var(--indigo-deep) 62%, var(--background));
+  }
+}
+/*
+ * 3. Caletre. On one side, the panel of the application, and on the other, a tray with grain and two bowls.
+ * The pane stays still and scrolling down takes the steps.
+ */
+.caletre__pane {
+  /* What one point of the application measures here. */
+  --pt: clamp(0.94px, (100svh - 260px) / 780, 1.26px);
+  /* In a short window, the headline gives way before the game does. */
+  --large: min(var(--voice), 8svh);
+  /* What is left over in a very tall window, half above and half below. */
+  --spare: max(0px, (100svh - 1310px) / 2);
+  position: relative;
+  display: grid;
+  grid-template: 'text text' auto 'panel table' minmax(372px, 1fr) / calc(392 * var(--pt)) minmax(0, 1fr);
+  gap: clamp(12px, 2svh, 26px) clamp(28px, 4vw, 72px);
+  min-height: 100svh;
+  padding: calc(var(--bar) + 14px + var(--spare)) var(--margin) calc(clamp(18px, 3.4svh, 40px) + var(--spare));
+  overflow: clip;
+}
+.caletre__text {
+  grid-area: text;
+  display: grid;
+  gap: 6px;
+  text-align: center;
+}
+.caletre__headline {
+  font-size: var(--large);
+  font-weight: 560;
+  line-height: 1.05;
+  letter-spacing: -0.032em;
+}
+.caletre__note {
+  grid-area: note;
+  max-width: 62em;
+  margin: 0 auto;
+  font-size: var(--small);
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+@media (min-width: 1800px) and (min-height: 1200px) {
+  .caletre__pane {
+    --margin: max(56px, 50vw - 690px);
+  }
+}
+
+/* The panel, with the measurements, the type and the colours of the application. */
+.panel {
+  --ink: #141f63;
+  --faint: #4a5488;
+  --rule: #cbd5e1;
+  --maize: #f2be22;
+  --green: #4c7415;
+  /* What it takes to hit it with the mouse. With a finger, more. */
+  --touch: 30px;
+  grid-area: panel;
+  /* It measures what the window leaves it, whatever the conversation says. */
+  contain: size;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  border-radius: calc(18 * var(--pt));
+  background: var(--whitewash);
+  color: var(--ink);
+  font: 400 calc(14 * var(--pt)) / 1.38 -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  box-shadow:
+    0 0 0 1px rgb(16 22 58 / 0.3),
+    0 2px 3px rgb(16 22 58 / 0.24),
+    0 22px 48px rgb(16 22 58 / 0.22);
+}
+.panel__head {
+  display: flex;
+  align-items: center;
+  gap: calc(7 * var(--pt));
+  height: calc(40 * var(--pt));
+  padding: 0 calc(16 * var(--pt));
+  font-size: calc(13 * var(--pt));
+  font-weight: 600;
+}
+.panel__head svg {
+  width: calc(15 * var(--pt));
+  fill: none;
+  stroke: var(--faint);
+  stroke-width: 1.4;
+}
+.panel__chat {
+  display: flex;
+  flex-direction: column;
+  gap: calc(13 * var(--pt));
+  padding: calc(4 * var(--pt)) calc(16 * var(--pt)) calc(16 * var(--pt));
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(20 31 99 / 0.22) transparent;
+}
+.panel__chat > * {
+  flex: none;
+}
+.panel__chat:focus-visible {
+  outline: 3px solid var(--indigo);
+  outline-offset: -4px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .panel .new {
+    animation: arrive 0.32s ease-out;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+.says--you {
+  align-self: flex-end;
+  margin-left: calc(44 * var(--pt));
+  padding: calc(8 * var(--pt)) calc(13 * var(--pt));
+  border-radius: calc(16 * var(--pt));
+  background: rgb(35 55 168 / 0.13);
+}
+.card {
+  display: grid;
+  gap: calc(10 * var(--pt));
+  padding: calc(14 * var(--pt));
+  border-radius: calc(14 * var(--pt));
+  background: var(--white);
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+/* It waits for someone to do something. */
+.card--waiting {
+  box-shadow: inset 0 0 0 2px var(--indigo);
+}
+.card__title {
+  font-weight: 600;
+}
+.card__note,
+.option span,
+.memory small,
+.lesson small {
+  color: var(--faint);
+  font-size: calc(12.5 * var(--pt));
+  font-weight: 400;
+  line-height: 1.4;
+}
+.card__success {
+  color: var(--green);
+  font-size: calc(13 * var(--pt));
+  font-weight: 600;
+}
+.card ul {
+  display: grid;
+  gap: calc(10 * var(--pt));
+}
+.option {
+  display: grid;
+  gap: 1px;
+  padding: calc(8 * var(--pt)) calc(12 * var(--pt));
+  border-radius: calc(10 * var(--pt));
+  background: rgb(35 55 168 / 0.08);
+}
+button.option:hover {
+  background: rgb(35 55 168 / 0.15);
+}
+.option b {
+  font-weight: 600;
+}
+.card__actions,
+.memory__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(8 * var(--pt));
+}
+.pill {
+  align-self: flex-start;
+  min-height: var(--touch);
+  padding: calc(6 * var(--pt)) calc(14 * var(--pt));
+  border-radius: 99px;
+  background: rgb(35 55 168 / 0.1);
+  font-size: calc(13 * var(--pt));
+  font-weight: 600;
+}
+.pill:hover {
+  background: rgb(35 55 168 / 0.18);
+}
+.pill--strong {
+  background: var(--indigo);
+  color: var(--white);
+}
+.pill--strong:hover {
+  background: #18277f;
+}
+.panel .text {
+  min-height: calc(var(--touch) - 6px);
+  color: var(--indigo);
+  font-size: calc(12.5 * var(--pt));
+  font-weight: 500;
+}
+.panel .text:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.memory {
+  position: relative;
+  display: grid;
+  gap: calc(3 * var(--pt));
+  padding-left: calc(23 * var(--pt));
+}
+.memory__actions {
+  gap: calc(14 * var(--pt));
+}
+/* A preference is a grain of maize, as in the application. */
+.memory::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: calc(22 * var(--pt));
+  width: 13px;
+  height: 13px;
+  background: var(--maize);
+  clip-path: path('M6.5 13C3.1 12 .3 7.8 .8 3.9 1.6 -1 11.4 -1 12.2 3.9 12.7 7.8 9.9 12 6.5 13Z');
+}
+
+/* The steps of learning are numbered and the one in the plan has its checkbox. Once done, both carry the same mark. */
+.lesson {
+  display: grid;
+  gap: calc(9 * var(--pt));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+.lesson li {
+  position: relative;
+  display: grid;
+  padding-left: calc(29 * var(--pt));
+  font-size: calc(13.5 * var(--pt));
+  counter-increment: step;
+}
+.lesson .now {
+  font-weight: 500;
+}
+.lesson .done {
+  color: var(--faint);
+}
+.step {
+  position: relative;
+  padding-left: calc(24 * var(--pt));
+  font-size: calc(13 * var(--pt));
+}
+.lesson li::before,
+.step::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 700;
+}
+.lesson li::before {
+  top: calc(-0.5 * var(--pt));
+  width: calc(20 * var(--pt));
+  height: calc(20 * var(--pt));
+  background: var(--rule);
+  font-size: calc(11 * var(--pt));
+}
+.lesson :is(.now, .pending)::before {
+  content: counter(step);
+}
+.lesson .now::before {
+  background: var(--maize);
+}
+.step::before {
+  top: calc(1.5 * var(--pt));
+  width: calc(15 * var(--pt));
+  height: calc(15 * var(--pt));
+  font-size: calc(10.5 * var(--pt));
+}
+.lesson .done::before,
+.step--done::before {
+  background: var(--green);
+  color: var(--white);
+}
+.step--marked::before {
+  border-radius: calc(4 * var(--pt));
+  background: var(--indigo);
+  color: var(--white);
+}
+.step--running::before {
+  content: '';
+  box-shadow: inset 0 0 0 1.5px var(--faint);
+}
+
+.panel__foot {
+  display: grid;
+  gap: calc(10 * var(--pt));
+  padding: calc(12 * var(--pt));
+  background: var(--indigo);
+  color: var(--white);
+}
+.panel__modes {
+  display: grid;
+  /* The three in a row, or one below the other with very large type. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.6em), 1fr));
+  gap: calc(6 * var(--pt));
+}
+.panel__foot button {
+  min-height: var(--touch);
+  border-radius: 99px;
+  font-size: calc(13 * var(--pt));
+  font-weight: 600;
+  text-align: center;
+}
+.panel__foot button:focus-visible {
+  outline-color: var(--white);
+  outline-offset: 2px;
+}
+.panel__modes button {
+  background: rgb(255 255 255 / 0.13);
+}
+.panel__modes button:hover {
+  background: rgb(255 255 255 / 0.24);
+}
+.panel__modes button[aria-pressed='true'],
+#stop {
+  background: var(--maize);
+  color: var(--ink);
+}
+.panel__composer {
+  display: flex;
+  gap: calc(8 * var(--pt));
+}
+.panel__composer span {
+  flex: 1;
+  padding: calc(8 * var(--pt)) calc(13 * var(--pt));
+  border-radius: calc(18 * var(--pt));
+  background: #18277f;
+  color: rgb(255 255 255 / 0.62);
+}
+#stop {
+  padding: 0 calc(14 * var(--pt));
+}
+
+/* The table, with the tray above and the two bowls below. */
+.table {
+  /* The porcelain rim and its wall, where there is no grain. */
+  --rim: clamp(11px, 1.35vw, 24px);
+  grid-area: table;
+  contain: size;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template: 'tray tray' minmax(0, 1.72fr) 'left right' minmax(0, 1fr) / 1fr 1fr;
+  gap: clamp(10px, 2svh, 26px);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.tray {
+  grid-area: tray;
+  border: var(--rim) solid transparent;
+  border-radius: clamp(26px, 3vw, 56px);
+}
+.bowl-cell {
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+.bowl {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+  border: calc(var(--rim) * 0.62) solid transparent;
+  border-radius: 50%;
+}
+.bowl.waiting {
+  outline: 1.5px solid;
+  outline-offset: 5px;
+}
+/* The grain falls from outside the window. */
+.table canvas {
+  inset: -50svh 0 auto;
+  height: calc(100% + 50svh + 40px);
+}
+/* If the graphics card is lost while it falls, it is not left hanging in the air. */
+.table:not(.painted) > canvas {
+  visibility: hidden;
+}
+/* Room for the shadows all around. */
+.table > .porcelain {
+  visibility: visible;
+  z-index: -1;
+  inset: -40px -110px -110px;
+  width: calc(100% + 220px);
+  height: calc(100% + 150px);
+}
+.table__focus {
+  position: absolute;
+  inset: -8px;
+  border-radius: 20px;
+}
+.table.over-grain {
+  cursor: grab;
+}
+.table.with-grain {
+  cursor: grabbing;
+}
+.ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border: 3px solid var(--indigo);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2.5px var(--whitewash);
+  pointer-events: none;
+}
+.tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 4px 10px 5px;
+  border-radius: 3px;
+  background: var(--indigo-deep);
+  color: var(--whitewash);
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+[hidden] {
+  display: none !important;
+}
+
+/* One below the other, with the table on top and only the part of the panel that is used. */
+@media (max-width: 960px) {
+  .caletre__pane {
+    --pt: 1px;
+    /* Always on one line, because otherwise what is below would move when the headline changes. */
+    --large: min(var(--voice), 7vw, 8svh);
+    grid-template: 'text' auto 'table' minmax(170px, 0.9fr) 'panel' minmax(230px, 1.1fr) / minmax(0, 1fr);
+    row-gap: 12px;
+  }
+  .caletre__text h2 {
+    font-size: min(1.2 * var(--sentence), 5vw);
+  }
+  .panel {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .panel__head,
+  .panel__composer span,
+  .panel__composer:not(.working) {
+    display: none;
+  }
+  .panel__chat {
+    padding-top: 12px;
+  }
+  .panel__foot {
+    padding: 8px 10px;
+  }
+  #stop {
+    flex: 1;
+  }
+}
+/* With the phone on its side there is no height for two rows, so there is a bowl on each side. */
+@media (max-width: 960px) and (max-height: 639px) and (orientation: landscape) {
+  .table {
+    grid-template: 'left tray right' minmax(0, 1fr) / 1fr 3.4fr 1fr;
+  }
+}
+@media (pointer: coarse) {
+  .panel {
+    --touch: 38px;
+  }
+  .panel .text {
+    min-height: var(--touch);
+  }
+}
+/* It stays still while you scroll down, and from the menu you arrive at its beginning. */
+@media screen and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .js:not(.no-grain) .caletre:not(.too-tall) {
+    height: 560svh;
+  }
+  .js:not(.no-grain) .caletre:not(.too-tall) .caletre__pane {
+    position: sticky;
+    top: 0;
+  }
+}
+/* Without the game the panel is left, in the middle and with what can be asked for written out. */
+:is(.no-js, .no-grain) .caletre__pane {
+  grid-template: 'text' auto 'panel' auto 'note' auto / min(100%, calc(392 * var(--pt)));
+  place-content: center;
+}
+:is(.no-js, .no-grain) .caletre__text,
+:is(.no-js, .no-grain) .caletre__note {
+  width: calc(100vw - 2 * var(--margin));
+  justify-self: center;
+}
+:is(.no-js, .no-grain) .panel {
+  contain: none;
+}
+:is(.no-js, .no-grain) :is(.table, .panel__foot),
+html:not(.no-js) .only-no-js,
+html:not(.no-grain) .only-no-grain {
+  display: none;
+}
+
+/*
+ * 4. Hebra. It is the only section in indigo, which is where the thread can be seen. It is told like the
+ * piles, by scrolling down.
+ */
+.hebra {
+  --background: var(--indigo);
+  color: var(--whitewash);
+}
+.hebra__pane {
+  --spare: max(0px, (100svh - 1310px) / 2);
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  grid-template: auto minmax(260px, 1fr) auto / minmax(0, 1fr);
+  padding: calc(var(--bar) + var(--air) * 0.7 + var(--spare)) 0 calc(clamp(18px, 3.4svh, 40px) + var(--spare));
+  overflow: clip;
+  isolation: isolate;
+}
+.hebra__text {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  padding: 0 var(--margin);
+  text-align: center;
+}
+/* The place of the thread and the piles. The canvas takes up the whole window, because the grain falls from above. */
+.hebra__scene {
+  display: grid;
+}
+/* Each name, on the axis of its pile. */
+.hebra__names {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 30px var(--margin) 0;
+  font-weight: 500;
+}
+.hebra__names p {
+  width: 10.5em;
+  text-align: center;
+}
+@media (min-width: 1800px) and (min-height: 1200px) {
+  .hebra__pane {
+    --margin: max(56px, 50vw - 780px);
+  }
+}
+/* The still thread, where the moving one would be and just as thick. */
+.hebra__path {
+  place-self: end center;
+  width: min(66%, 970px);
+  height: 74%;
+  translate: 0 -23%;
+  fill: none;
+  stroke: var(--whitewash);
+  stroke-width: 8.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* 5. Install. Three steps and the bar that fills with grain on arrival. */
+main > .install {
+  min-height: calc(100svh - var(--footer));
+}
+.install {
+  padding: calc(var(--bar) + var(--air)) var(--margin) var(--air);
+  text-align: center;
+}
+.install__text {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+.install__text p {
+  font-size: var(--voice);
+  font-weight: 560;
+  line-height: 1.05;
+  letter-spacing: -0.032em;
+}
+.install__steps {
+  position: relative;
+  margin-top: clamp(44px, 10svh, 120px);
+}
+.install__steps canvas {
+  z-index: 1;
+}
+.bar {
+  height: clamp(44px, 7svh, 76px);
+  border: var(--stroke) solid;
+  border-radius: 99px;
+}
+:is(.no-js, .no-grain) .bar {
+  background: var(--indigo);
+}
+.install ol {
+  margin: 0;
+  padding: clamp(24px, 4svh, 44px) 0 0;
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15em, 100%), 1fr));
+  gap: 34px clamp(24px, 4vw, 56px);
+}
+.install li {
+  counter-increment: step;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 8px;
+}
+.install li.unlit {
+  color: color-mix(in srgb, var(--indigo-deep) 62%, var(--background));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .install li {
+    transition: color 0.5s;
+  }
+}
+.install h3 {
+  margin: 0;
+  font-weight: 540;
+  font-size: var(--sentence);
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+}
+.install h3::before {
+  content: counter(step) '. ';
+}
+.install li p {
+  max-width: 21em;
+  line-height: 1.42;
+  text-wrap: balance;
+}
+
+.footer {
+  min-height: var(--footer);
+  background: var(--indigo);
+  color: var(--whitewash);
+  padding: 20px var(--margin) 34px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 40px;
+  justify-content: space-between;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 1100px) {
+  /* The text above and the piles below, always the same size even if the text grows. */
+  .purpose__pane {
+    grid-template-rows: 1fr auto;
+  }
+  .purpose__text {
+    padding-bottom: 24px;
+  }
+  /*
+   * What is left of the window below the text. If the labels grow a lot, everything grows and the piles keep
+   * their place.
+   */
+  .purpose__scene {
+    grid-area: 2 / 1;
+    min-height: clamp(370px, calc(100svh - 330px), 680px);
+    padding-top: 140px;
+    display: grid;
+    align-items: end;
+  }
+  .purpose .ground {
+    position: relative;
+  }
+  .purpose__scene canvas {
+    top: auto;
+    bottom: 0;
+    height: var(--from-above);
+  }
+}
+
+/* On two lines, the first one almost from side to side. */
+@media (max-width: 960px) {
+  .cover__face {
+    --title: calc(var(--width) / 22);
+  }
+  .cover__text h1 {
+    text-wrap: wrap;
+  }
+}
+
+@media (max-width: 760px) {
+  /* On three lines, which are the three things it says. */
+  .cover__face {
+    --title: min(28px, 7.6vw);
+  }
+  .cover__text h1 {
+    text-wrap: balance;
+  }
+  .cover__text p {
+    text-wrap: pretty;
+  }
+  .purpose {
+    --floor: 196px;
+  }
+  .purpose__text h2 {
+    font-size: calc(0.95 * var(--sentence));
+  }
+  /* On one line, like the ones of the other sections. */
+  :is(.hebra__text, .install__text) h2 {
+    font-size: min(1.2 * var(--sentence), 5.4vw);
+  }
+  .purpose .ground {
+    column-gap: 16px;
+  }
+  .pile p {
+    line-height: 1.35;
+  }
+  .purpose__scene {
+    min-height: clamp(360px, calc(100svh - 320px), 520px);
+  }
+
+  .hebra__path {
+    width: 82%;
+    height: 62%;
+    translate: 0 -43.5%;
+  }
+  .hebra__names {
+    padding-top: 18px;
+  }
+  .hebra__pane {
+    padding-bottom: 10svh;
+  }
+}
+
+/* On paper there is no grain, and the words come out drawn, as when the graphics card is missing. */
+@media print {
+  /* There are no windows either. Each section takes up what it needs and the menu comes out once. */
+  .header {
+    position: absolute;
+    box-shadow: none;
+  }
+  .menu a {
+    background: none;
+  }
+  main > section,
+  .cover__face {
+    min-height: 0;
+  }
+  .cover__word {
+    flex: 0 0 calc(0.245 * var(--width));
+  }
+  canvas {
+    display: none;
+  }
+  .js:not(.no-grain) :is(.lettering, .hebra__path) {
+    visibility: visible;
+    animation: none;
+  }
+  /* Nor is there a game. The panel is left with whatever has been said. */
+  .table,
+  .panel__foot {
+    display: none;
+  }
+  .caletre__pane {
+    min-height: 0;
+    grid-template: 'text' auto 'panel' auto 'note' auto / min(100%, calc(392 * var(--pt)));
+    justify-content: center;
+  }
+  .caletre__text,
+  .caletre__note {
+    width: calc(100vw - 2 * var(--margin));
+    justify-self: center;
+  }
+  .panel {
+    contain: none;
+  }
+  /* What is white on indigo on screen is ink on paper here. */
+  main > section,
+  .hebra,
+  .footer {
+    background: none;
+    color: inherit;
+  }
+  .hebra__path {
+    stroke: var(--indigo);
+  }
+  .hebra__scene,
+  .panel {
+    break-inside: avoid;
+  }
+}
