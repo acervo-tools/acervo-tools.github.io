@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "The page of Acervo, a set of tools for using AI.",
+  "description": "Landing page for Acervo, a set of tools for using AI.",
   "license": "Apache-2.0",
   "scripts": {
     "dev": "vite --port 4731 --strictPort",
