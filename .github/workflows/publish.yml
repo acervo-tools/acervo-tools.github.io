@@ -1,4 +1,4 @@
-# Builds the page and publishes it at https://acervo-tools.github.io on every push to main.
+# Builds the page and publishes it at https://acervo.tools on every push to main.
 name: Publish the page
 
 on:

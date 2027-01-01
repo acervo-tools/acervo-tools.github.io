@@ -1,6 +1,6 @@
 # Acervo landing page
 
-This is the landing page for Acervo, a set of tools for using AI to expand your abilities, not to replace them. You can see it at [acervo-tools.github.io](https://acervo-tools.github.io). It is in Spanish for now.
+This is the landing page for Acervo, a set of tools for using AI to expand your abilities, not to replace them. You can see it at [acervo.tools](https://acervo.tools). It is in Spanish for now.
 
 It introduces the first two tools, Caletre and Hebra. Neither is out yet.
 
