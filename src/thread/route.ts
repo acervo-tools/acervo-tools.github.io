@@ -49,7 +49,7 @@ export function layRoute({ width, ceiling = 0, floor, radius, centres }: Measure
     .filter(([x]) => x >= FROM[layout] && x <= TO[layout])
     .map(([x, y]): Point => [left + (x - cx0) * scale, floor - baseline + y * scale])
 
-  // It rises from your pile and enters the «h» with the heading the letter already has.
+  // It rises from your pile and enters the “h” with the heading the letter already has.
   const deep = floor - peak * 0.8
   const origin: Point = [centres[0], deep]
   const p = word[0]!
@@ -64,7 +64,7 @@ export function layRoute({ width, ceiling = 0, floor, radius, centres }: Measure
     if (Math.hypot(q[0] - x, q[1] - y) >= step && Math.hypot(q[0] - p[0], q[1] - p[1]) > step * 0.6) entry.push(q)
   }
 
-  // And it leaves the «a» the same way, without a sudden turn, whether it hangs or is taut.
+  // And it leaves the “a” the same way, without a sudden turn, whether it hangs or is taut.
   const f = word[word.length - 1]!
   const [tx, ty] = heading(word[word.length - 3]!, f)
   const a: Point = [centres[1], deep]

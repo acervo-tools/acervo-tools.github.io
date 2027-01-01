@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { openPage, answer, atRest, read, way } from './page.ts'
+import { BOTH, openPage, answer, atRest, read, way } from './page.ts'
 
 /**
  * Scrolling down is like a slide show. Each section fills the window, and on arriving at one, what comes next
@@ -7,12 +7,12 @@ import { openPage, answer, atRest, read, way } from './page.ts'
  */
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
-const SECTIONS = ['acervo', 'proposito', 'caletre', 'hebra', 'instalar']
+const SECTIONS = ['acervo', 'purpose', 'caletre', 'hebra', 'install']
 
 const goTo = (page: Page, section: string): Promise<void> => page.locator(`#${section}`).evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY, behavior: 'instant' }))
 
 for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [844, 390], [1024, 700], [1280, 720], [1440, 900], [1440, 1300], [1440, 2400], [1728, 990], [2560, 1300]] as const) {
-  test(`at ${width}x${height}, on arriving at each section its title can be seen whole, below the menu, and the title of the next one does not show`, async ({ page }) => {
+  test(`at ${width}x${height}, on arriving at each section its title can be seen whole, below the menu, and the title of the next one does not show`, BOTH, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openPage(page)
     const failures: string[] = []
@@ -30,12 +30,12 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [844, 390], 
 }
 
 for (const [width, height] of [[1280, 900], [1440, 900], [1440, 1300], [1728, 990], [1920, 1080], [2560, 1300]] as const) {
-  test(`at ${width}x${height} each section is exactly one window, and the end fits with the footer`, async ({ page }) => {
+  test(`at ${width}x${height} each section is exactly one window, and the end fits with the footer`, BOTH, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openPage(page)
     const heights = await page.locator('main > section, .footer').evaluateAll((all) => all.map((e) => [e.id || 'footer', e.getBoundingClientRect().height] as const))
-    const end = heights.filter(([n]) => ['instalar', 'footer'].includes(n)).reduce((s, [, h]) => s + h, 0)
-    expect(heights.filter(([n, h]) => !['instalar', 'footer'].includes(n) && Math.abs(h - height) > 1)).toEqual([])
+    const end = heights.filter(([n]) => ['install', 'footer'].includes(n)).reduce((s, [, h]) => s + h, 0)
+    expect(heights.filter(([n, h]) => !['install', 'footer'].includes(n) && Math.abs(h - height) > 1)).toEqual([])
     expect(Math.abs(end - height), 'the end, with the footer').toBeLessThan(1.5)
   })
 }
@@ -101,15 +101,15 @@ test('in a very short window the menu does not stay, because it would take up to
 
 test('if the JavaScript never arrives, the menu still covers what goes underneath', async ({ page }) => {
   await page.route('**/*.js', (r) => r.abort())
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.locator('.header')).toHaveCSS('background-color', 'rgb(239, 243, 246)')
 })
 
 for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1200, 800], [1440, 900], [2560, 1300]] as const) {
-  test(`at ${width}x${height} the last section ends where the footer starts, with no strip in between, and with the footer it fills the window`, async ({ page }) => {
+  test(`at ${width}x${height} the last section ends where the footer starts, with no strip in between, and with the footer it fills the window`, BOTH, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openPage(page)
-    const [last, footer] = await Promise.all(['#instalar', '.footer'].map(async (s) => (await page.locator(s).boundingBox())!))
+    const [last, footer] = await Promise.all(['#install', '.footer'].map(async (s) => (await page.locator(s).boundingBox())!))
     expect(Math.abs(last!.y + last!.height - footer!.y)).toBeLessThan(1)
     expect(last!.height + footer!.height).toBeGreaterThan(height - 1)
     // On a computer the footer fits on one line, and so the install section and the footer are exactly one window.
@@ -157,11 +157,11 @@ for (const [width, height, reducedMotion] of [[390, 844, 'reduce'], [1440, 900, 
     await page.setViewportSize({ width, height })
     await page.emulateMedia({ reducedMotion })
     await openPage(page)
-    const menu = page.getByRole('navigation', { name: 'Partes de la página' })
-    for (const [name, section] of [['Instalar', 'instalar'], ['La idea', 'proposito'], ['Caletre', 'caletre'], ['Hebra', 'hebra']] as const) {
+    const menu = page.getByRole('navigation', { name: 'Sections of the page' })
+    for (const [name, section] of [['Install', 'install'], ['The idea', 'purpose'], ['Caletre', 'caletre'], ['Hebra', 'hebra']] as const) {
       await menu.getByRole('link', { name, exact: true }).click()
-      // In «La idea» and in Hebra you arrive at the end of the run, and what is left whole in view is their pane.
-      const place = page.locator(section === 'proposito' || section === 'hebra' ? `#${section} > :first-child` : `#${section}`)
+      // In “The idea” and in Hebra you arrive at the end of the run, and what is left whole in view is their pane.
+      const place = page.locator(section === 'purpose' || section === 'hebra' ? `#${section} > :first-child` : `#${section}`)
       const toPlace = (): Promise<number> => place.evaluate((e) => Math.abs(e.getBoundingClientRect().top))
       await expect.poll(toPlace, { message: name }).toBeLessThan(1)
       // And it stops there, because the pinned pane is already in place before the trip is over.
@@ -178,7 +178,7 @@ for (const [width, height] of [[1440, 1300], [2560, 1300], [2995, 1575], [1440, 
     await openPage(page)
     const offCentre: string[] = []
     // The piles rest on the floor of the window, so they already go from top to bottom.
-    for (const section of ['caletre', 'hebra', 'instalar']) {
+    for (const section of ['caletre', 'hebra', 'install']) {
       await goTo(page, section)
       const { menu, ...box } = await page.locator(`#${section}`).evaluate((e) => {
         const children = [...(e.querySelector('.caletre__pane, .hebra__pane') ?? e).children].filter((h) => !h.matches('.visually-hidden')).map((h) => h.getBoundingClientRect()).filter((c) => c.height)
@@ -208,10 +208,10 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     const [whitewash, white, indigo] = ['rgb(239, 243, 246)', 'rgb(255, 255, 255)', 'rgb(35, 55, 168)']
     expect(await backgrounds(page)).toEqual({
       acervo: whitewash,
-      proposito: white,
+      purpose: white,
       caletre: whitewash,
       hebra: indigo,
-      instalar: white,
+      install: white,
     })
     // It does not change inside, with no strip of another colour from side to side.
     const stripes = await page.locator('main > section *').evaluateAll((all) =>
@@ -225,8 +225,8 @@ test('in every section the type and the focus stand out from their background', 
   await page.setViewportSize({ width: 1440, height: 900 })
   await openPage(page)
   // With a way chosen, and the plan waiting for permission.
-  await way(page, 'Hazlo tú').click()
-  await answer(page, 'A la derecha')
+  await way(page, 'Do it for me').click()
+  await answer(page, 'The right one')
   await page.keyboard.press('Tab')
   const weak = await page.evaluate(() => {
     const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true })!
@@ -275,7 +275,7 @@ test('in every section the type and the focus stand out from their background', 
 const marked = (page: Page): Promise<string[]> =>
   page.locator('.menu a[aria-current=true]').evaluateAll((all) => all.map((e) => `${e.textContent}${getComputedStyle(e).backgroundImage === 'none' ? ', out of sight' : ''}`))
 
-const MARKED = { acervo: [], proposito: ['La idea'], caletre: ['Caletre'], hebra: ['Hebra'], instalar: ['Instalar'] }
+const MARKED = { acervo: [], purpose: ['The idea'], caletre: ['Caletre'], hebra: ['Hebra'], install: ['Install'] }
 
 for (const withGrain of [true, false]) {
   test(`the menu marks the section you are in, ${withGrain ? 'scrolling down and up' : 'without WebGL too'}`, async ({ page }) => {
@@ -286,7 +286,7 @@ for (const withGrain of [true, false]) {
         HTMLCanvasElement.prototype.getContext = (() => null) as unknown as typeof HTMLCanvasElement.prototype.getContext
         OffscreenCanvas.prototype.getContext = (() => null) as unknown as typeof OffscreenCanvas.prototype.getContext
       })
-      await page.goto('/')
+      await page.goto('./')
     }
     for (const section of [...SECTIONS, ...SECTIONS.toReversed()] as Array<keyof typeof MARKED>) {
       await goTo(page, section)

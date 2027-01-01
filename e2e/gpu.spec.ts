@@ -38,11 +38,11 @@ const goTo = (page: Page, scene: string) =>
 
 for (const [width, height] of [[1280, 800], [390, 844], [2560, 801]] as const) {
   for (const [name, javaScriptEnabled] of [['without JavaScript', false], ['without WebGL', true]] as const) {
-    test(`at ${width}x${height} and ${name}, «hebra» is a thread and covers no text`, async ({ browser }) => {
+    test(`at ${width}x${height} and ${name}, “hebra” is a thread and covers no text`, async ({ browser }) => {
       const context = await browser.newContext({ viewport: { width, height }, javaScriptEnabled })
       const page = await context.newPage()
       await withoutWebGL(page)
-      await page.goto('/')
+      await page.goto('./')
       const thread = page.locator('.hebra__path path')
       await expect(thread).toHaveCSS('fill', 'none')
       await expect(thread).toHaveCSS('stroke', 'rgb(239, 243, 246)')
@@ -68,7 +68,7 @@ test('the drawn letters wait a moment and only come out if the JavaScript is lat
     await held
     await r.continue()
   })
-  await page.goto('/', { waitUntil: 'commit' })
+  await page.goto('./', { waitUntil: 'commit' })
   const letters = page.locator('.cover__word')
   await expect(letters).toHaveCSS('visibility', 'hidden')
   await expect(letters).toHaveCSS('visibility', 'visible')
@@ -100,7 +100,7 @@ for (const [width, height] of [[1440, 900], [2560, 801], [390, 844]] as const) {
     // Instead of the grain, the drawn word, without covering anything.
     await expect(page.locator('#scene-cover canvas')).toHaveCSS('visibility', 'hidden')
     const drawing = (await page.locator('.cover__word path').boundingBox())!
-    const [text, next] = await Promise.all(['.cover__text', '#proposito'].map(async (s) => (await page.locator(s).boundingBox())!))
+    const [text, next] = await Promise.all(['.cover__text', '#purpose'].map(async (s) => (await page.locator(s).boundingBox())!))
     await expect(page.locator('.cover__word')).toHaveCSS('visibility', 'visible')
     expect(drawing.height).toBeGreaterThan(40)
     expect(drawing.y + drawing.height).toBeLessThan(text!.y)

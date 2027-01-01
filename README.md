@@ -1,10 +1,12 @@
 # Acervo landing page
 
-This is the landing page for Acervo, a set of tools for using AI to expand your abilities, not to replace them. You can see it at [acervo.tools](https://acervo.tools). It is in Spanish for now.
+This is the landing page for Acervo, a set of tools for using AI to expand your abilities, not to replace them. You can see it at [acervo.tools](https://acervo.tools).
 
 It introduces the first two tools, Caletre and Hebra. Neither is out yet.
 
 The grain, the thread and the Caletre game are not videos. The browser draws them as you scroll, and most of the code here is for that.
+
+The page is in English and in Spanish. Both are built from `index.html`, and the texts are in `src/languages/`.
 
 ## Development
 

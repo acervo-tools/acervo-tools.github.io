@@ -347,7 +347,7 @@ test('if someone asks for less motion halfway, everything can be read and the th
 test('if the JavaScript never arrives, the five sentences can be read one below the other', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.route('**/*.js', (r) => r.abort())
-  await page.goto('/')
+  await page.goto('./')
   expect(await sentences(page)).toEqual([1, 2, 3, 4, 5])
   const boxes = await page.locator('.hebra__text span').evaluateAll((all) => all.map((e) => e.getBoundingClientRect()).map(({ top, bottom }) => [top, bottom] as const))
   boxes.slice(1).forEach(([top], k) => expect(top).toBeGreaterThanOrEqual(boxes[k]![1] - 1))

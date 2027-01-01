@@ -39,11 +39,11 @@ for (const [width, height] of [[1440, 900], [768, 1024], [390, 844]] as const) {
     test('the Caletre table, after working and with the pane pinned halfway down, ends up at rest', async ({ page }) => {
       await openPage(page)
       await grainOnTable(page)
-      await way(page, 'Hazlo tú').click()
-      await answer(page, 'A la derecha')
-      await answer(page, 'Autorizar 24 pasos')
+      await way(page, 'Do it for me').click()
+      await answer(page, 'The right one')
+      await answer(page, 'Allow 24 steps')
       await expect.poll(() => painted(page), 'while it moves, it is painted').toBeGreaterThan(0)
-      await expect(page.locator('#chat')).toContainText('He hecho los 24 pasos y los he comprobado.')
+      await expect(page.locator('#chat')).toContainText('I’ve done all 24 steps and checked them.')
       const done = Date.now()
       await expect.poll(() => painted(page), { message: 'and once it stops, no longer', intervals: [50] }).toBe(0)
       // The twenty-four do not fit side by side, but heaped up in the bowl they soon come to rest.
@@ -53,7 +53,7 @@ for (const [width, height] of [[1440, 900], [768, 1024], [390, 844]] as const) {
     test('a grain picked up and forgotten keeps nothing running', async ({ page }) => {
       await openPage(page)
       await grainOnTable(page)
-      const one = await findGrain(page, 'judía roja')
+      const one = await findGrain(page, 'red bean')
       await page.mouse.click(one.x, one.y)
       await expect(page.locator('#table')).toHaveClass(/with-grain/)
       await expect.poll(() => painted(page)).toBe(0)
@@ -84,7 +84,7 @@ async function paintedAt(page: Page, gaps: readonly number[]): Promise<number[]>
         else f(t)
       })
   })
-  await page.goto('/')
+  await page.goto('./')
   await page.waitForFunction(() => window.clock.queue.length > 0, null, { polling: 30 })
   return page.evaluate((gaps) => {
     const { clock } = window

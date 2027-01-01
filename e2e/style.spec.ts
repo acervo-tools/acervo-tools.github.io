@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { openPage, atRest, read } from './page.ts'
+import { BOTH, textsOf, openPage, atRest, read } from './page.ts'
 
 /** The text is the label of a museum piece, and the piece is the grain. A single typeface, small and precise. */
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
@@ -8,7 +8,7 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } })
  * Everything that can be clicked and belongs to the page. The Caletre panel does not count, because it shows
  * the application with its own buttons.
  */
-const CONTROLS = '.brand, .menu a, .source'
+const CONTROLS = '.brand, .menu a, .source, .languages a'
 
 test('the whole page uses the same typeface and asks for no other, and the panel uses the system one, like the application', async ({ page }) => {
   const requested = new Set<string>()
@@ -41,7 +41,7 @@ test('a control does not shout louder than the text, neither in larger type, nor
         return { what: e.textContent!.trim(), times: parseFloat(fontSize) / body, weight: Number(fontWeight), rounded: parseFloat(borderRadius), drawings: e.matches('.brand, .source') ? 0 : [...e.querySelectorAll('canvas, img, svg')].filter((d) => d.getClientRects().length > 0).length }
       })
   })
-  expect(controls.map((m) => m.what)).toEqual(['', 'La idea', 'Caletre', 'Hebra', 'Instalar', ''])
+  expect(controls.map((m) => m.what)).toEqual(['', 'The idea', 'Caletre', 'Hebra', 'Install', '', 'EN', 'ES'])
   for (const m of controls) {
     expect(m.times, m.what).toBeLessThanOrEqual(1.15)
     expect(m.weight, m.what).toBeLessThanOrEqual(500)
@@ -62,7 +62,7 @@ test('the GitHub icon is flat and in the same ink as the logo, and on hover it c
 })
 
 for (const [width, height] of [[390, 844], [768, 1024], [1440, 900], [2560, 1300]] as const) {
-  test(`at ${width}x${height}, in Hebra and in the install section the text is centred, and each name and each step is on its axis`, async ({ page }) => {
+  test(`at ${width}x${height}, in Hebra and in the install section the text is centred, and each name and each step is on its axis`, BOTH, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openPage(page)
     const v = await page.evaluate(() => {
@@ -74,7 +74,7 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900], [2560, 1300
       const axesOf = (s: string): number[] => [...document.querySelectorAll(s)].flatMap(axes)
       return {
         centre: axesOf(':is(.hebra__text, .install__text) :is(h2, span, :not(:has(span)))'),
-        steps: [...document.querySelectorAll('#instalar li')].map((e) => ({ axis: (e.getBoundingClientRect().left + e.getBoundingClientRect().right) / 2, lines: [...e.querySelectorAll('p, code')].flatMap(axes) })),
+        steps: [...document.querySelectorAll('#install li')].map((e) => ({ axis: (e.getBoundingClientRect().left + e.getBoundingClientRect().right) / 2, lines: [...e.querySelectorAll('p, code')].flatMap(axes) })),
         names: ['#hebra-yours', '#hebra-theirs'].map((s) => axes(document.querySelector(s)!)[0]!),
       }
     })
@@ -88,7 +88,7 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900], [2560, 1300
 }
 
 for (const [width, height] of [[390, 844], [768, 1024], [1440, 900]] as const) {
-  test(`at ${width}x${height} a finger can hit every control`, async ({ page }) => {
+  test(`at ${width}x${height} a finger can hit every control`, BOTH, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openPage(page)
     const small = await page.locator(CONTROLS).evaluateAll((all) =>
@@ -115,7 +115,7 @@ const linesOf = (page: Page, selector: string): Promise<Array<{ x: number; to: n
   })
 
 for (const [width, height] of [[961, 700], [1024, 768], [1280, 720], [1440, 900], [1440, 2400], [1728, 990], [2560, 1300], [3008, 1560]] as const) {
-  test(`at ${width}x${height} below the word comes the headline, on one line almost as long, then what explains it, and all of it centred`, async ({ page }) => {
+  test(`at ${width}x${height} below the word comes the headline, on one line almost as long, then what explains it, and all of it centred`, BOTH, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openPage(page)
     const box = (await page.locator('.cover__word').boundingBox())!
@@ -131,15 +131,15 @@ for (const [width, height] of [[961, 700], [1024, 768], [1280, 720], [1440, 900]
     for (const l of [...lines!, ...paragraph!]) expect(Math.abs((l.x + l.to) / 2 - (box.x + box.width / 2)), 'in the centre').toBeLessThan(3)
     expect(paragraph!.length, 'the explanation, on two').toBe(2)
     expect(paragraph![0]!.top, 'below the headline').toBeGreaterThan(lines![0]!.bottom - 4)
-    const languages = (await page.locator('.languages').boundingBox())!
-    expect(Math.abs(languages.x + languages.width - (box.x + box.width)), 'the language, on the other edge').toBeLessThan(2)
     const github = (await page.locator('.source svg').boundingBox())!
+    const [last] = await linesOf(page, '.header .languages a:last-child')
+    expect(Math.abs(last!.to - (box.x + box.width)), 'the languages, on the other edge').toBeLessThan(2)
     expect(Math.abs(logo.y + logo.height / 2 - (github.y + github.height / 2)), 'the logo and the GitHub icon, at the same height').toBeLessThan(2)
   })
 }
 
 for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1280, 720], [1440, 900], [1440, 2400], [3008, 1560]] as const) {
-  test(`at ${width}x${height} the cover sits in the middle of what the header leaves free, with the word and the headline together`, async ({ page }) => {
+  test(`at ${width}x${height} the cover sits in the middle of what the header leaves free, with the word and the headline together`, BOTH, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openPage(page)
     await atRest(page)
@@ -156,11 +156,11 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1280, 720],
   })
 }
 
-test('the Acervo logo, «&», is the same in the header and in the tab, even when the browser is in dark mode', async ({ page }) => {
+test('the Acervo logo, “&”, is the same in the header and in the tab, even when the browser is in dark mode', async ({ page }) => {
   await openPage(page)
   // Only the logo. The name is said by whatever reads the page aloud.
   await expect(page.locator('.brand')).toHaveText('')
-  await expect(page.locator('.brand')).toHaveAccessibleName('Acervo, volver al principio')
+  await expect(page.locator('.brand')).toHaveAccessibleName('Acervo, back to the top')
   const zone = (await page.locator('.brand').boundingBox())!
   expect(Math.min(zone.width, zone.height), 'a finger can hit it').toBeGreaterThanOrEqual(44)
   const logo = page.locator('.brand svg')
@@ -181,13 +181,12 @@ test('the Acervo logo, «&», is the same in the header and in the tab, even whe
 })
 
 for (const [width, height] of [[320, 568], [344, 700], [360, 640], [390, 844], [599, 900], [600, 900], [761, 900], [1440, 900]] as const) {
-  test(`at ${width}x${height} the header fits on one line, with the GitHub icon`, async ({ page }) => {
+  test(`at ${width}x${height} the header fits on one line, with the GitHub icon and, off the phone, the languages`, BOTH, async ({ page }, { project }) => {
     await page.setViewportSize({ width, height })
     await openPage(page)
+    const { page: written } = textsOf(project.name)
     const margin = await page.locator('.cover__face').evaluate((e) => parseFloat(getComputedStyle(e).paddingLeft))
-    // A language that cannot be chosen takes up no room on a phone.
-    const noLanguages = width < 600
-    const pieces = await page.locator('.brand, .menu a, .source, .languages').evaluateAll((all) =>
+    const pieces = await page.locator('.brand, .menu a, .source, .header .languages a').evaluateAll((all) =>
       all.filter((e) => (e as HTMLElement).offsetWidth).map((e) => {
         const { left, right, height } = e.getBoundingClientRect()
         // What is seen is the type or the drawing.
@@ -197,7 +196,7 @@ for (const [width, height] of [[320, 568], [344, 700], [360, 640], [390, 844], [
         return { what: e.textContent!.trim() || e.getAttribute('aria-label')!, left: c.left, right: c.right, lines: Math.round(c.height / (parseFloat(getComputedStyle(e).fontSize) * 1.3)), middle: Math.round((c.top + c.bottom) / 2), target: e.matches('a') ? [right - left, height] : [44, 44] }
       }),
     )
-    expect(pieces.map((p) => p.what)).toEqual(['Acervo, volver al principio', 'La idea', 'Caletre', 'Hebra', 'Instalar', 'Acervo en GitHub', ...(noLanguages ? [] : ['ES EN'])])
+    expect(pieces.map((p) => p.what)).toEqual([written.toTop, written.idea, 'Caletre', 'Hebra', written.install, written.github, ...(width < 600 ? [] : ['EN', 'ES'])])
     expect(pieces.filter((p) => p.lines > 1)).toEqual([])
     expect(Math.max(...pieces.map((p) => p.middle)) - Math.min(...pieces.map((p) => p.middle)), 'everything at the same height').toBeLessThanOrEqual(4)
     expect(pieces.filter((p) => Math.min(...p.target) < 43.5).map((p) => p.what), 'a finger can hit them').toEqual([])
@@ -211,7 +210,7 @@ for (const [width, height] of [[320, 568], [344, 700], [360, 640], [390, 844], [
 }
 
 for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1440, 900], [1920, 945], [2560, 1300]] as const) {
-  test(`at ${width}x${height} the font can arrive late and the headlines and the cover do not move`, async ({ page }) => {
+  test(`at ${width}x${height} the font can arrive late and the headlines and the cover do not move`, BOTH, async ({ page }) => {
     await page.setViewportSize({ width, height })
     let release = (): void => {}
     const held = new Promise<void>((r) => (release = r))
@@ -219,7 +218,7 @@ for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1440, 900],
       await held
       await route.continue()
     })
-    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    await page.goto('./', { waitUntil: 'domcontentloaded' })
     await expect(page.locator('#scene-cover')).toHaveClass(/painted/)
     const heights = (): Promise<Record<string, number>> =>
       page.locator('h1, h2, .cover__face p').evaluateAll((all) => Object.fromEntries(all.map((e) => [e.textContent!.trim().replace(/\s+/g, ' ').slice(0, 24), Math.round(e.getBoundingClientRect().height)])))
@@ -245,7 +244,7 @@ for (const [width, height] of [[390, 844], [1024, 768], [1440, 900], [2560, 1300
 }
 
 for (const [width, height] of [[961, 700], [1101, 760], [1440, 900], [1728, 990], [1920, 1080], [2560, 1300], [3440, 1300]] as const) {
-  test(`at ${width}x${height} the centred box squeezes no text, the thread of «hebra» goes in the centre and each pile falls above its name`, async ({ page }) => {
+  test(`at ${width}x${height} the centred box squeezes no text, the thread of “hebra” goes in the centre and each pile falls above its name`, BOTH, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openPage(page)
     const broken = await page.locator('h2').evaluateAll((all) =>
@@ -308,7 +307,7 @@ for (const [width, height] of [[961, 700], [1101, 760], [1440, 900], [1728, 990]
 }
 
 for (const [width, height, proportion] of [[1280, 720, 0.3], [1440, 900, 0.42], [1440, 1000, 0.5], [1728, 990, 0.5], [2560, 1300, 0.52]] as const) {
-  test(`at ${width}x${height} «acervo» grows to fill what the text leaves free, without stretching too much, and the text rests at the bottom`, async ({ page }) => {
+  test(`at ${width}x${height} “acervo” grows to fill what the text leaves free, without stretching too much, and the text rests at the bottom`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openPage(page)
     const [row] = await read(page, '#scene-cover')

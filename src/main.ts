@@ -11,6 +11,7 @@ import { Cover } from './scenes/cover.ts'
 import { Game } from './game/logic.ts'
 import { Controls } from './game/controls.ts'
 import { Painter } from './painting/painter.ts'
+import { speak } from './languages/caletre.ts'
 
 const prefersStill = matchMedia('(prefers-reduced-motion: reduce)')
 
@@ -49,10 +50,10 @@ function start(): void {
     heartbeat,
     new Map<string, Scene>([
       ['#acervo', cover],
-      ['#proposito', piles],
+      ['#purpose', piles],
       ['#caletre', table],
       ['#hebra', hebra],
-      ['#instalar', bar],
+      ['#install', bar],
     ]),
   )
 
@@ -152,8 +153,25 @@ function withHandful(scene: Cover): void {
   })
 }
 
+/** Whoever picks a language finds the page in it next time. Until then nothing is stored. */
+function rememberLanguage(): void {
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('.languages a')) {
+    // Opened with a double click there is no server to look for the page inside a folder.
+    if (location.protocol === 'file:') a.href += 'index.html'
+    a.addEventListener('click', () => {
+      try {
+        localStorage.setItem('acervo-language', a.lang)
+      } catch {
+        // With storage turned off, the link works all the same.
+      }
+    })
+  }
+}
+
+speak(document.documentElement.lang)
 // The menu has no grain, so it works even without WebGL.
 markSection()
+rememberLanguage()
 glide()
 // The text first. The grain waits until the browser has painted the page.
 requestAnimationFrame(() => setTimeout(start))

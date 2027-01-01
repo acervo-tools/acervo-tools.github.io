@@ -268,7 +268,7 @@ describe('when the scene is wider than the word', () => {
   test('it also rains between the letters until there is something to stop the grain', () => {
     const a = wide()
     a.fill.pour()
-    // Between the leg of the «r» and the tip of the «v» there is nothing until almost the top.
+    // Between the leg of the “r” and the tip of the “v” there is nothing until almost the top.
     const [r, v] = [a.word.letters[3]!, a.word.letters[4]!]
     const [x0, x1] = [500 + r.x + a.word.T * 1.2, 500 + v.x + a.word.T * 0.3]
     let passing = 0

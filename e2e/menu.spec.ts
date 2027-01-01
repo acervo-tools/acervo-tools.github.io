@@ -91,9 +91,9 @@ const onArrivalAt = (page: Page, section: string): Promise<number> =>
 
 for (const [width, height] of [[1440, 900], [390, 844]] as const) {
   for (const path of [
-    ['#proposito', '#caletre', '#hebra', '#instalar'],
-    ['#instalar', '#hebra', '#caletre', '#proposito'],
-    ['#caletre', '#proposito', '#acervo'],
+    ['#purpose', '#caletre', '#hebra', '#install'],
+    ['#install', '#hebra', '#caletre', '#purpose'],
+    ['#caletre', '#purpose', '#acervo'],
   ]) {
     test(`at ${width}x${height}, jumping with the menu through ${path.join(' ')}, the grain can be seen falling in each section`, async ({ page }) => {
       await page.setViewportSize({ width, height })
@@ -102,7 +102,7 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
       for (const section of path) {
         await press(page, section)
         const onArrival = await onArrivalAt(page, section)
-        await page.waitForTimeout(section === '#proposito' ? 6500 : 1500)
+        await page.waitForTimeout(section === '#purpose' ? 6500 : 1500)
         await atRest(page)
         const atEnd = await grainIn(page, section)
         expect(atEnd, `${section} fills up`).toBeGreaterThan(300)
@@ -112,7 +112,7 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
   }
 }
 
-for (const section of ['#proposito', '#caletre', '#hebra', '#instalar']) {
+for (const section of ['#purpose', '#caletre', '#hebra', '#install']) {
   test(`whoever opens the page with the link to ${section} is already in place, without a trip, and sees the grain fall`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await recordPositions(page)
@@ -135,12 +135,12 @@ test('with the menu the page glides there, the first time too', async ({ page })
 })
 
 for (const [width, height] of [[1440, 900], [390, 844]] as const) {
-  test(`at ${width}x${height} «La idea» plays by itself, without moving the page, and what comes next is right below`, async ({ page }) => {
+  test(`at ${width}x${height} “The idea” plays by itself, without moving the page, and what comes next is right below`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openPage(page)
     await atRest(page)
-    await press(page, '#proposito')
-    await onceStopped(page, '#proposito')
+    await press(page, '#purpose')
+    await onceStopped(page, '#purpose')
     await expect.poll(() => said(page)).toEqual({ sentences: [1], labels: [true, false] })
     const y = await page.evaluate(() => scrollY)
     await expect.poll(() => said(page), { timeout: 8000 }).toEqual({ sentences: [2], labels: [true, true] })
@@ -148,18 +148,18 @@ for (const [width, height] of [[1440, 900], [390, 844]] as const) {
     await atRest(page)
     expect(await said(page)).toEqual({ sentences: [3], labels: [true, true] })
     expect(await page.evaluate(() => scrollY), 'the page does not move on its own').toBe(y)
-    const { top, bottom } = await page.evaluate(() => ({ top: document.querySelector('.purpose__pane')!.getBoundingClientRect().top, bottom: document.querySelector('#proposito')!.getBoundingClientRect().bottom - innerHeight }))
+    const { top, bottom } = await page.evaluate(() => ({ top: document.querySelector('.purpose__pane')!.getBoundingClientRect().top, bottom: document.querySelector('#purpose')!.getBoundingClientRect().bottom - innerHeight }))
     expect(Math.abs(top)).toBeLessThan(2)
     expect(Math.abs(bottom), 'no stretch of scroll without anything new').toBeLessThan(2)
   })
 }
 
-test('while «La idea» plays by itself, scrolling the page takes over', async ({ page }) => {
+test('while “The idea” plays by itself, scrolling the page takes over', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await openPage(page)
   await atRest(page)
-  await press(page, '#proposito')
-  await onceStopped(page, '#proposito')
+  await press(page, '#purpose')
+  await onceStopped(page, '#purpose')
   await page.waitForTimeout(500)
   await page.evaluate(() => scrollBy({ top: -innerHeight * 0.9, behavior: 'instant' }))
   await expect.poll(async () => (await said(page)).sentences).toEqual([2])
@@ -174,9 +174,9 @@ test(`what the menu passes by, ${before}, is still to be played, and on coming b
   await atRest(page)
   if (before !== 'never seen before') {
     await goToCaletre(page, 0.1)
-    await expect(way(page, 'Enséñame')).toHaveAttribute('aria-pressed', 'true')
+    await expect(way(page, 'Teach me')).toHaveAttribute('aria-pressed', 'true')
     await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }))
-    await expect(way(page, 'Enséñame')).toHaveAttribute('aria-pressed', 'false')
+    await expect(way(page, 'Teach me')).toHaveAttribute('aria-pressed', 'false')
   }
   await press(page, '#hebra')
   await onceStopped(page, '#hebra')
@@ -194,14 +194,14 @@ test('if the trip is cut short, no section is left empty', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await openPage(page)
   await atRest(page)
-  for (const section of ['#hebra', '#caletre', '#instalar', '#proposito', '#acervo']) {
+  for (const section of ['#hebra', '#caletre', '#install', '#purpose', '#acervo']) {
     await press(page, section)
     await page.waitForTimeout(120)
     // What someone who brakes with the wheel halfway does.
     await page.evaluate(() => scrollTo({ top: scrollY, behavior: 'instant' }))
     await page.waitForTimeout(500)
   }
-  for (const section of ['#acervo', '#proposito', '#caletre', '#hebra', '#instalar']) {
+  for (const section of ['#acervo', '#purpose', '#caletre', '#hebra', '#install']) {
     await page.locator(section).evaluate((e) => e.scrollIntoView({ block: 'end', behavior: 'instant' }))
     await page.waitForTimeout(1500)
     await atRest(page)
@@ -213,9 +213,9 @@ test('clicking the section you are already in plays it again', async ({ page }) 
   await page.setViewportSize({ width: 1440, height: 900 })
   await openPage(page)
   await atRest(page)
-  for (const section of ['#caletre', '#proposito']) {
+  for (const section of ['#caletre', '#purpose']) {
     await press(page, section)
-    await page.waitForTimeout(section === '#proposito' ? 7500 : 2500)
+    await page.waitForTimeout(section === '#purpose' ? 7500 : 2500)
     await atRest(page)
     const full = await grainIn(page, section)
     await press(page, section)
@@ -225,15 +225,15 @@ test('clicking the section you are already in plays it again', async ({ page }) 
       await page.waitForTimeout(60)
     }
     expect(least / full, `${section} empties`).toBeLessThan(0.35)
-    await page.waitForTimeout(section === '#proposito' ? 6500 : 1500)
+    await page.waitForTimeout(section === '#purpose' ? 6500 : 1500)
     await atRest(page)
     expect(await grainIn(page, section), `${section} fills up again`).toBeGreaterThan(full * 0.9)
   }
 })
 
-test('whoever opens the page already at «La idea» sees it play by itself', async ({ page }) => {
+test('whoever opens the page already at “The idea” sees it play by itself', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/#proposito')
+  await page.goto('./#purpose')
   await expect(page.locator('.purpose__pane')).toBeInViewport({ ratio: 0.99 })
   await expect.poll(async () => (await said(page)).sentences).toEqual([1])
   await expect.poll(async () => (await said(page)).sentences, { timeout: 9000 }).toEqual([3])
@@ -243,7 +243,7 @@ test('with less motion there is nothing to wait for, because on clicking everyth
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.setViewportSize({ width: 1440, height: 900 })
   await openPage(page)
-  for (const section of ['#proposito', '#caletre', '#hebra', '#instalar']) {
+  for (const section of ['#purpose', '#caletre', '#hebra', '#install']) {
     await press(page, section)
     await page.waitForTimeout(700)
     const already = await grainIn(page, section)

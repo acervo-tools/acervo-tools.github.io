@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { SCENES, openPage, action, findGrain, answer, atRest, grainAt, fingerprint, goToCaletre, way, askForStillness, redIn, isMoving } from './page.ts'
+import { BOTH, SCENES, openPage, action, findGrain, answer, atRest, grainAt, fingerprint, goToCaletre, way, askForStillness, redIn, isMoving } from './page.ts'
 
 async function expectNoViolations(page: Page): Promise<void> {
   const { violations } = await new AxeBuilder({ page }).analyze()
@@ -11,7 +11,7 @@ test.describe('with reduced motion', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
   for (const [name, width, height] of [['desktop', 1280, 800], ['mobile', 390, 844]] as const) {
-    test(`axe finds no violations (${name})`, async ({ page }) => {
+    test(`axe finds no violations (${name})`, BOTH, async ({ page }) => {
       await page.setViewportSize({ width, height })
       await openPage(page)
       await expectNoViolations(page)
@@ -20,14 +20,14 @@ test.describe('with reduced motion', () => {
 
   test('axe finds none with the game running either', async ({ page }) => {
     await openPage(page)
-    await way(page, 'Enséñame').click()
+    await way(page, 'Teach me').click()
     await expect(page.locator('.lesson')).toBeVisible()
     await expectNoViolations(page)
-    await way(page, 'Hazlo tú').click()
-    await answer(page, 'A la derecha')
+    await way(page, 'Do it for me').click()
+    await answer(page, 'The right one')
     await expectNoViolations(page)
-    await answer(page, 'Autorizar 24 pasos')
-    await expect(page.locator('#chat')).toContainText('los he comprobado')
+    await answer(page, 'Allow 24 steps')
+    await expect(page.locator('#chat')).toContainText('checked them')
     await expectNoViolations(page)
   })
 
@@ -49,8 +49,8 @@ test.describe('with reduced motion', () => {
       expect(stop, stop.name).toMatchObject({ isSeen: true, inside: true })
       stops.push(stop.name)
     }
-    expect(stops[0]).toBe('Saltar al contenido')
-    for (const p of ['Acervo, volver al principio', 'chat', 'Enséñame', 'Ayúdame', 'Hazlo tú', 'table-focus', 'Instalar']) {
+    expect(stops[0]).toBe('Skip to content')
+    for (const p of ['Acervo, back to the top', 'chat', 'Teach me', 'Help me', 'Do it for me', 'table-focus', 'Install']) {
       expect(stops).toContain(p)
     }
   })
@@ -109,17 +109,17 @@ test.describe('with reduced motion', () => {
 
   test('the game works just the same', async ({ page }) => {
     await openPage(page)
-    await way(page, 'Hazlo tú').click()
-    await answer(page, 'A la izquierda')
-    await answer(page, 'Autorizar 24 pasos')
-    await expect(page.locator('#chat')).toContainText('He hecho los 24 pasos y los he comprobado.')
+    await way(page, 'Do it for me').click()
+    await answer(page, 'The left one')
+    await answer(page, 'Allow 24 steps')
+    await expect(page.locator('#chat')).toContainText('I’ve done all 24 steps and checked them.')
     await atRest(page)
     expect(await redIn(page, 'left')).toBeGreaterThan(0.2)
   })
 })
 
 test('there is no pause button anywhere, neither while the grain falls nor with reduced motion', async ({ page }) => {
-  const buttons = page.getByRole('button', { name: /paus|reanud/i, includeHidden: true })
+  const buttons = page.getByRole('button', { name: /paus|resum/i, includeHidden: true })
   await openPage(page)
   for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     await page.emulateMedia({ reducedMotion })
@@ -197,7 +197,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
 
 test('no button moves away from the mouse, and a click counts right up to its edges', async ({ page }) => {
   await openPage(page)
-  const button = way(page, 'Ayúdame')
+  const button = way(page, 'Help me')
   await button.evaluate((b) => b.scrollIntoView({ block: 'center', behavior: 'instant' }))
   const { x, y, width, height } = (await button.boundingBox())!
   const [midX, midY] = [x + width / 2, y + height / 2]
@@ -228,20 +228,20 @@ test('the whole game with the keyboard', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openPage(page)
   const chat = page.locator('#chat')
-  await way(page, 'Enséñame').focus()
+  await way(page, 'Teach me').focus()
   await page.keyboard.press('Enter')
-  await expect(page.locator('#caletre-headline')).toHaveText('Lo haces tú, y te enseña.')
-  await findGrain(page, 'judía roja')
+  await expect(page.locator('#caletre-headline')).toHaveText('You do it, and it teaches you.')
+  await findGrain(page, 'red bean')
   await page.keyboard.press('Enter')
-  await expect(page.locator('#table-notice')).toContainText('Has cogido una judía roja.')
+  await expect(page.locator('#table-notice')).toContainText('You’ve picked up a red bean.')
   await page.keyboard.press('ArrowRight')
   await expect(page.locator('.lesson li')).toHaveClass(['done', 'now', 'pending'])
   await atRest(page)
   expect(await redIn(page, 'right')).toBeGreaterThan(0.01)
   // And the same by handing it over. As it has already seen which bowl they go to, it does not ask and shows the plan.
-  await way(page, 'Hazlo tú').focus()
+  await way(page, 'Do it for me').focus()
   await page.keyboard.press('Enter')
-  await expect(chat.locator('> :last-child')).toContainText('al cuenco de la derecha')
-  await action(page, /^Autorizar/).press('Enter')
-  await expect(chat).toContainText(/He hecho los \d+ pasos y los he comprobado\./)
+  await expect(chat.locator('> :last-child')).toContainText('to the right bowl')
+  await action(page, /^Allow/).press('Enter')
+  await expect(chat).toContainText(/I’ve done all \d+ steps and checked them\./)
 })

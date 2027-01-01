@@ -160,7 +160,7 @@ for (const [width, height] of [[390, 844], [768, 1024], [1024, 768], [1440, 900]
   test.describe(`at ${width}x${height}`, () => {
     test.use({ viewport: { width, height } })
 
-    for (const section of ['#proposito', '#hebra']) {
+    for (const section of ['#purpose', '#hebra']) {
       test(`in ${section} the grain falls in full view, in front of the text, and none is left on top`, async ({ page }) => {
         await openPage(page)
         await scrollToEnd(page, section)
@@ -179,7 +179,7 @@ for (const [width, height] of [[390, 844], [768, 1024], [1024, 768], [1440, 900]
       await openPage(page)
       await atRest(page)
       await page.clock.pauseAt(new Date('2026-01-01T09:00:00'))
-      await scrollToEnd(page, '#proposito')
+      await scrollToEnd(page, '#purpose')
       const headline = (await page.locator('#t-purpose').boundingBox())!
       // The small pile falls in a trickle, below the headline and always down the same columns.
       const below = headline.y + headline.height
@@ -224,7 +224,7 @@ test('if the piles are left below, out of the window, what was falling in front 
   await page.setViewportSize({ width: 390, height: 844 })
   await openPage(page)
   await atRest(page)
-  await scrollToEnd(page, '#proposito')
+  await scrollToEnd(page, '#purpose')
   await page.waitForTimeout(500)
   // Someone goes back up to read, and the field of the piles is left just below the window.
   await page.locator('#scene-piles').evaluate((e) => scrollBy({ top: e.getBoundingClientRect().top - innerHeight - 4, behavior: 'instant' }))
@@ -236,7 +236,7 @@ test('if someone asks for less motion with the piles halfway through their fall,
   await page.setViewportSize({ width: 768, height: 1024 })
   await openPage(page)
   await atRest(page)
-  await scrollToEnd(page, '#proposito')
+  await scrollToEnd(page, '#purpose')
   await page.waitForTimeout(500)
   await askForStillness(page, '#scene-piles')
   expect(await coveredTexts(page, 200)).toEqual([])
@@ -251,7 +251,7 @@ test.describe('the grain settles until the word can be read', () => {
       await atRest(page)
       const rows = await read(page, '#scene-cover')
       expect(rows.map((row) => row.letters.length), 'on one line').toEqual([6])
-      const [text, word, next] = await Promise.all(['.cover__text', '.cover__word', '#proposito'].map(async (s) => (await page.locator(s).boundingBox())!))
+      const [text, word, next] = await Promise.all(['.cover__text', '.cover__word', '#purpose'].map(async (s) => (await page.locator(s).boundingBox())!))
       const floor = word!.y + word!.height
       expect(text!.y - rows[0]!.y1, 'air between the word and the text').toBeGreaterThanOrEqual(12)
       // The cover fills the window, and if it does not fit it gets longer. What comes next never shows.
@@ -287,7 +287,7 @@ test.describe('the grain settles until the word can be read', () => {
   test.describe('on a very wide screen', () => {
     test.use({ contextOptions: { reducedMotion: 'reduce' } })
     for (const [width, height] of [[1920, 945], [2560, 945], [2560, 801], [3440, 1300]] as const) {
-      test(`at ${width}x${height} the letters do not come out squashed, and both gaps can be seen in the «a» and in the «e»`, async ({ page }) => {
+      test(`at ${width}x${height} the letters do not come out squashed, and both gaps can be seen in the “a” and in the “e”`, async ({ page }) => {
         await page.setViewportSize({ width, height })
         await openPage(page)
         await expect.poll(async () => (await read(page, '#scene-cover')).map((row) => row.letters.length)).toEqual([6])
@@ -340,7 +340,7 @@ for (const [width, height] of [[390, 844], [1024, 768], [1280, 720], [1440, 900]
     await page.setViewportSize({ width, height })
     await openPage(page)
     // At the end of the run, which is when they are full.
-    await scrollToEnd(page, '#proposito')
+    await scrollToEnd(page, '#purpose')
     await atRest(page)
     const heights = await page.locator('#scene-piles canvas').evaluate((canvas: HTMLCanvasElement) => {
       const { width, height } = canvas
@@ -388,10 +388,10 @@ test('selecting throws no grain, and clicking fast where nothing is written sele
   await page.mouse.down()
   await page.mouse.move(x + width * 0.6, y + height + 14, { steps: 8 })
   await page.mouse.up()
-  expect(await selection()).toContain('ampliar tus capacidades')
+  expect(await selection()).toContain('expand your abilities')
   // A paragraph, with three clicks.
   await page.locator('.cover__text p').click({ clickCount: 3 })
-  expect(await selection()).toContain('Acervo es un conjunto de herramientas')
+  expect(await selection()).toContain('Acervo is a set of tools')
   await atRest(page)
   expect(await fingerprint(page, '#scene-cover'), 'nothing falls').toBe(before)
   await page.evaluate(() => getSelection()!.removeAllRanges())
@@ -402,7 +402,7 @@ test('selecting throws no grain, and clicking fast where nothing is written sele
 })
 
 for (const [width, height] of [[390, 844], [1440, 900]] as const) {
-  test(`at ${width}x${height}, a handful inside the «e» does not fill it in, and after a while its eye can be seen again`, async ({ page }) => {
+  test(`at ${width}x${height}, a handful inside the “e” does not fill it in, and after a while its eye can be seen again`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openPage(page)
     await atRest(page)
@@ -410,7 +410,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     const e = row!.letters[2]!
     const rowHeight = row!.y1 - row!.y0
     expect(await gaps(page, '#scene-cover', row!, e)).toBe(2)
-    // The eye of the «e», in its upper half.
+    // The eye of the “e”, in its upper half.
     const eye = { x: e.x0 + (e.x1 - e.x0) * 0.42, y: row!.y0 + rowHeight * 0.33, width: (e.x1 - e.x0) * 0.16, height: rowHeight * 0.1 }
     expect(await grainAt(page, '#scene-cover', eye)).toBeLessThan(0.05)
     for (let k = 0; k < 3; k++) {

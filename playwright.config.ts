@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test'
 
 /**
  * The tests run against what gets published, built and served on port 4732. Each one opens its own page, so
- * they all run in parallel.
+ * they all run in parallel. Whatever depends on how long the texts are is checked in the two languages.
  */
 export default defineConfig({
   testDir: 'e2e',
@@ -13,7 +13,6 @@ export default defineConfig({
   expect: { timeout: 6_000 },
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:4732',
     browserName: 'chromium',
     viewport: { width: 1280, height: 800 },
     launchOptions: {
@@ -21,6 +20,10 @@ export default defineConfig({
       args: process.platform === 'darwin' ? ['--use-angle=metal'] : ['--use-gl=angle', '--ignore-gpu-blocklist'],
     },
   },
+  projects: [
+    { name: 'english', use: { baseURL: 'http://localhost:4732/' } },
+    { name: 'spanish', use: { baseURL: 'http://localhost:4732/es/' }, grep: /@both/ },
+  ],
   webServer: {
     command: 'npm run build && npm run preview',
     url: 'http://localhost:4732',

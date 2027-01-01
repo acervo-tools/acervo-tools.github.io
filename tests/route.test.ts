@@ -27,7 +27,7 @@ describe.each(Object.entries(MEASURES))('the thread, %s', (_, measures) => {
     expect(Math.min(...jumps)).toBeGreaterThan(step * 0.3)
   })
 
-  test('does not have a single corner, not even where it enters the «h» or where it leaves the «a»', () => {
+  test('does not have a single corner, not even where it enters the “h” or where it leaves the “a”', () => {
     for (const pose of Object.values(poses)) {
       const points = [...drawing, pose[0]]
       // Two headings as far apart as the thread is thick. A real thread cannot turn round in that space.

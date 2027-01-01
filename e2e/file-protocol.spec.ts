@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { SCENES } from './page.ts'
+import { BOTH, SCENES } from './page.ts'
 
 /**
  * What gets built is files and nothing else. It looks the same opened with a double click, at the root of a
@@ -7,10 +7,10 @@ import { SCENES } from './page.ts'
  */
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
-test('it opens with a double click, without a server, with its font, its styles and the grain', async ({ page, browserName }) => {
+for (const file of ['index.html', 'es/index.html']) test(`${file} opens with a double click, without a server, with its font, its styles and the grain`, async ({ page, browserName }) => {
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(String(e)))
-  await page.goto(new URL('../dist/index.html', import.meta.url).href)
+  await page.goto(new URL(`../dist/${file}`, import.meta.url).href)
   expect(page.url()).toMatch(/^file:/)
   for (const scene of SCENES) {
     await page.locator(scene).scrollIntoViewIfNeeded()
@@ -28,9 +28,9 @@ test('it opens with a double click, without a server, with its font, its styles 
   expect(errors).toEqual([])
 })
 
-test('no address in the HTML or in the styles takes for granted that the page is at the root', async ({ page, request }) => {
-  const html = await (await request.get('/')).text()
-  const css = await (await request.get((await (await page.goto('/'), page.locator('link[rel=stylesheet]')).getAttribute('href'))!)).text()
+test('no address in the HTML or in the styles takes for granted that the page is at the root', BOTH, async ({ page, request }) => {
+  const html = await (await request.get('./')).text()
+  const css = await (await request.get((await (await page.goto('./'), page.locator('link[rel=stylesheet]')).getAttribute('href'))!)).text()
   expect(html.match(/(?:src|href)="\/[^"]*/g) ?? []).toEqual([])
   expect(css.match(/url\(["']?\/[^)]*/g) ?? []).toEqual([])
 })

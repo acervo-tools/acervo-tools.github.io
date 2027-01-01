@@ -321,18 +321,41 @@ a:hover {
 .source:hover {
   color: var(--indigo);
 }
-/* The language that cannot be chosen yet, dimmer. */
-.soon {
-  color: color-mix(in srgb, var(--indigo-deep) 68%, var(--whitewash));
-}
+/* The language you are reading, in full ink, and the other one dimmer until it is pointed at. */
 .languages {
+  flex: none;
   display: flex;
-  gap: 0.6em;
 }
-/* On a phone the languages do not fit, and they cannot be chosen yet anyway. */
+.languages a {
+  display: grid;
+  place-items: center;
+  min-width: var(--control);
+  min-height: 52px;
+  text-decoration: none;
+}
+.languages a:not([aria-current]):not(:hover) {
+  color: color-mix(in srgb, currentColor 68%, var(--behind));
+}
+.languages a:hover {
+  text-decoration: underline;
+}
+.header .languages {
+  --behind: var(--whitewash);
+  /* The type is narrower than its slots, and this way it sits on the edge of the box and next to the icon. */
+  margin: 0 calc(0.66em - var(--control) / 2) 0 -12px;
+}
+/* On a phone they do not fit next to the menu, so they go at the end of the page. */
+.footer .languages {
+  --behind: var(--indigo);
+  display: none;
+  margin: -10px calc(0.66em - var(--control) / 2);
+}
 @media (max-width: 599px) {
-  .languages {
+  .header .languages {
     display: none;
+  }
+  .footer .languages {
+    display: flex;
   }
   .menu {
     margin-left: -12px;
@@ -352,6 +375,10 @@ a:hover {
   .header {
     column-gap: 2px;
     font-size: 0.9em;
+  }
+  /* The drawing is narrower than its slot, and the last section can use some of that air. */
+  .source {
+    margin-left: -6px;
   }
 }
 
@@ -382,11 +409,13 @@ main > section {
 .cover__face {
   --width: calc(100vw - 2 * var(--margin));
   /*
-   * The headline measures 29.5 times its type size. With a mouse, the scrollbar takes up 15 or 17 pixels that
-   * «vw» does not subtract.
+   * How many times its type size the headline measures, whole and up to the comma, and a little more, because
+   * with a mouse the scrollbar takes up 15 or 17 pixels that “vw” does not subtract.
    */
-  --title: calc(var(--width) / 30.3);
-  /* «acervo» rises as far as it can be stretched, and does not go below what can be read. */
+  --headline-length: 27.75;
+  --first-line-length: 19.1;
+  --title: calc(var(--width) / var(--headline-length));
+  /* “acervo” rises as far as it can be stretched, and does not go below what can be read. */
   --minimum: max(0.18 * var(--width), min(90px, 0.32 * var(--width)));
   --whole: calc(0.57 * var(--width));
   --ceiling: calc(var(--bar) + var(--air));
@@ -399,6 +428,10 @@ main > section {
   gap: var(--gap);
   min-height: 100svh;
   padding: var(--ceiling) var(--margin) var(--below);
+}
+:lang(es) .cover__face {
+  --headline-length: 30.3;
+  --first-line-length: 22;
 }
 .cover__text {
   flex: none;
@@ -1268,10 +1301,10 @@ main > .install {
   }
 }
 
-/* On two lines, the first one almost from side to side. */
+/* On two lines, the first one almost from side to side, except on a phone on its side, where it would not fit. */
 @media (max-width: 960px) {
   .cover__face {
-    --title: calc(var(--width) / 22);
+    --title: min(var(--width) / var(--first-line-length), 9.6svh);
   }
   .cover__text h1 {
     text-wrap: wrap;
@@ -1328,6 +1361,9 @@ main > .install {
   .header {
     position: absolute;
     box-shadow: none;
+  }
+  :is(.header, .footer) .languages {
+    display: none;
   }
   .menu a {
     background: none;

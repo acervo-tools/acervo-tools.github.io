@@ -3,7 +3,7 @@ import { openPage, atRest, grainAt } from './page.ts'
 
 /** The three steps to install it, with a bar that fills with grain and lights up each one on reaching it. */
 
-const goTo = (page: Page): Promise<void> => page.locator('#instalar').evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY, behavior: 'instant' }))
+const goTo = (page: Page): Promise<void> => page.locator('#install').evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY, behavior: 'instant' }))
 
 /** Which steps are already lit, and how far along the bar the grain reaches, from 0 to 1. */
 const look = (page: Page): Promise<{ lit: number[]; reach: number }> =>
@@ -60,12 +60,12 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
 
 test('it says what is needed and what is not there yet, and offers no download', async ({ page }) => {
   await openPage(page)
-  const install = page.locator('#instalar')
-  await expect(install.locator('h2')).toHaveText('Caletre se instalará en tres pasos.')
-  await expect(install.locator('.install__text p')).toHaveText('Pronto en tu Mac.')
-  await expect(install.locator('h3')).toHaveText(['Prepara el Mac', 'Descarga el código', 'Ábrelo'])
-  await expect(install.locator('li').nth(0)).toContainText('Caletre piensa con Claude, en la nube.')
-  await expect(install.locator('li').nth(1)).toContainText('todavía no se ha publicado')
+  const install = page.locator('#install')
+  await expect(install.locator('h2')).toHaveText('Caletre will install in three steps.')
+  await expect(install.locator('.install__text p')).toHaveText('Coming soon to your Mac.')
+  await expect(install.locator('h3')).toHaveText(['Get your Mac ready', 'Download the code', 'Open it'])
+  await expect(install.locator('li').nth(0)).toContainText('Caletre thinks with Claude, in the cloud.')
+  await expect(install.locator('li').nth(1)).toContainText('hasn’t been published yet')
   await expect(install.locator('a, button, form, input')).toHaveCount(0)
   // The steps are told, but without commands or paths to copy, because they lead nowhere yet.
   await expect(install.locator('code, pre, kbd')).toHaveCount(0)
@@ -85,9 +85,9 @@ for (const [missing, prepare] of [
 ] as const) {
   test(`${missing}, the three steps can be read at full ink`, async ({ page }) => {
     await prepare(page)
-    await page.goto('/')
+    await page.goto('./')
     const ink = await page.locator('#t-install').evaluate((e) => getComputedStyle(e).color)
-    for (const li of await page.locator('#instalar li').all()) await expect(li).toHaveCSS('color', ink)
+    for (const li of await page.locator('#install li').all()) await expect(li).toHaveCSS('color', ink)
     await expect(page.locator('.bar')).toBeVisible()
   })
 }
@@ -119,7 +119,7 @@ test('the step whose turn has not come yet is dimmed, but can be read', async ({
     const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d')!
     const li = Object.assign(document.createElement('li'), { className: 'unlit' })
     li.style.transition = 'none'
-    document.querySelector('#instalar ol')!.append(li)
+    document.querySelector('#install ol')!.append(li)
     const luminance = (color: string): number => {
       ctx.fillStyle = color
       ctx.fillRect(0, 0, 1, 1)
@@ -140,11 +140,11 @@ for (const [width, height] of [[768, 1024], [1024, 768], [1440, 900], [2560, 130
     await page.setViewportSize({ width, height })
     await openPage(page)
     await goTo(page)
-    const [bar, list] = await Promise.all(['.bar', '#instalar ol'].map(async (s) => (await page.locator(s).boundingBox())!))
+    const [bar, list] = await Promise.all(['.bar', '#install ol'].map(async (s) => (await page.locator(s).boundingBox())!))
     expect(Math.abs(bar!.x - list!.x)).toBeLessThan(1)
     expect(Math.abs(bar!.width - list!.width)).toBeLessThan(1)
     expect(bar!.y + bar!.height).toBeLessThanOrEqual(list!.y + 1)
-    const rows = await page.locator('#instalar li').evaluateAll((all) => new Set(all.map((e) => Math.round(e.getBoundingClientRect().top))).size)
+    const rows = await page.locator('#install li').evaluateAll((all) => new Set(all.map((e) => Math.round(e.getBoundingClientRect().top))).size)
     expect(rows, 'all three, in a row').toBe(width < 860 ? rows : 1)
     expect(await grainAt(page, '#scene-install', { x: bar!.x, y: bar!.y + bar!.height + 2, width: bar!.width, height: 300 }), 'the grain does not spill out').toBe(0)
   })

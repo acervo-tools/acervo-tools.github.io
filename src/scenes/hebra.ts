@@ -10,7 +10,7 @@ import { GrainScene } from './grain.ts'
 /** The grains of each pile, and the ones that fit in a narrow window. */
 const GRAINS = 96
 const FEW = 60
-/** The fastest they fall, in pixels per second, the same as in «La idea». */
+/** The fastest they fall, in pixels per second, the same as in “The idea”. */
 const TOP_SPEED = 1000
 /** At which point of the run, from 0 to 1, each sentence starts. */
 const SENTENCE_AT = [-Infinity, 0.13, 0.44, 0.58, 0.82] as const

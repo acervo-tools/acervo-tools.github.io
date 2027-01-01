@@ -1,7 +1,7 @@
 import { mustFind } from '../base/page.ts'
 import type { Table } from '../scenes/table.ts'
-import { SPECIES, type Species } from '../grain/species.ts'
-import { FEATURES, SIDES, STEPS_BACK_AT } from './phrases.ts'
+import { voice, type Voice } from '../languages/caletre.ts'
+import { STEPS_BACK_AT } from './phrases.ts'
 import type { Bowl, Game, Place } from './logic.ts'
 
 const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
@@ -111,11 +111,11 @@ export class Hands {
       this.ring.hidden = this.tag.hidden = true
       return
     }
-    const { species } = this.game.grains[id]!
+    const { feature, name } = this.species(id)
     const teaching = this.game.mode === 'learn' && this.game.score < STEPS_BACK_AT
     this.ring.hidden = !withRing
     this.tag.hidden = !teaching && !this.byKeyboard
-    this.tag.textContent = teaching ? FEATURES[species]! : SPECIES[species]!.name
+    this.tag.textContent = teaching ? feature : name
     this.placeMarker(this.table.positionOf(id))
   }
 
@@ -246,7 +246,7 @@ export class Hands {
       if (!arrow && e.key !== 'Enter' && e.key !== ' ' && (e.key !== 'Escape' || held === null)) return
       e.preventDefault()
       if (this.game.working) {
-        this.notice.textContent = 'Caletre está moviendo granos. Puedes detenerlo.'
+        this.notice.textContent = voice.hands.busy
         return
       }
       this.byKeyboard = true
@@ -258,7 +258,7 @@ export class Hands {
       } else {
         this.pickUp(this.chosen)
         this.pointAt(this.chosen)
-        this.notice.textContent = `Has cogido ${this.species(this.chosen).one}. Elige el cuenco con la flecha izquierda o la derecha.`
+        this.notice.textContent = voice.hands.pickedUp(this.species(this.chosen).one)
       }
     })
   }
@@ -267,31 +267,28 @@ export class Hands {
     if (key === 'ArrowLeft' || key === 'ArrowRight') {
       const side = key === 'ArrowLeft' ? 'left' : 'right'
       this.putDown(id, side)
-      this.notice.textContent = `${this.name(id)}, al cuenco de la ${SIDES[side]}.`
+      this.notice.textContent = voice.hands.into(this.species(id).name, side)
       this.chosen = this.nextAfter(id)
     } else if (key === 'ArrowDown' || key === 'ArrowUp') {
       this.putDown(id, 'tray')
-      this.notice.textContent = `${this.name(id)}, en la bandeja.`
+      this.notice.textContent = voice.hands.inTray(this.species(id).name)
       this.chosen = id
     } else {
       this.putDown(id, null)
-      this.notice.textContent = `${this.name(id)}, donde estaba.`
+      this.notice.textContent = voice.hands.back(this.species(id).name)
       this.chosen = id
     }
     this.pointAt(this.chosen)
   }
 
-  private species(id: number): Species {
-    return SPECIES[this.game.grains[id]!.species]!
-  }
-
-  private name(id: number): string {
-    return this.species(id).name
+  private species(id: number): Voice['grains'][number] {
+    return voice.grains[this.game.grains[id]!.species]!
   }
 
   private describe(id: number): void {
     const { place } = this.game.grains[id]!
-    this.notice.textContent = `${this.name(id)}, ${place === 'tray' ? 'en la bandeja' : `en el cuenco de la ${SIDES[place]}`}.`
+    const { name } = this.species(id)
+    this.notice.textContent = place === 'tray' ? voice.hands.inTray(name) : voice.hands.inBowl(name, place)
   }
 
   /** After putting one down, the focus goes to the nearest one still in the tray. */

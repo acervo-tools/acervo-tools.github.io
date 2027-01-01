@@ -26,16 +26,16 @@ describe('a mould', () => {
     expect(s.ny).toBeCloseTo(-1, 1)
   })
 
-  test('measures the true shape, with an «l» that rises higher than the «a» and fits whole', () => {
+  test('measures the true shape, with an “l” that rises higher than the “a” and fits whole', () => {
     const mould = letter()
-    // An «a» would be 200 tall, with its top at y = 300, and the «l» rises above that.
+    // An “a” would be 200 tall, with its top at y = 300, and the “l” rises above that.
     expect(mould.ceiling).toBeLessThan(290)
     expect(mould.floor).toBeCloseTo(500, 0)
     expect(mould.inside(70, mould.ceiling + 12)).toBeGreaterThan(5)
   })
 })
 
-test('a hollow has shape above and below it, like the counter of the «o», unlike what is outside or on top', () => {
+test('a hollow has shape above and below it, like the counter of the “o”, unlike what is outside or on top', () => {
   const word = compose('o', 200, 200)
   const o = new Mould(toPolygons(translate(outlinesOf(word), 40, 100), 0.2))
   const [cx, cy] = [(o.x0 + o.x1) / 2, (o.ceiling + o.floor) / 2]

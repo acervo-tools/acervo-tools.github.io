@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { openPage, enlargeText, atRest, read, coveredTexts } from './page.ts'
+import { BOTH, openPage, enlargeText, atRest, read, coveredTexts } from './page.ts'
 
 /**
  * The text changes size without the window changing when the page is translated, when only the type is
@@ -28,7 +28,7 @@ test.describe('if the text grows and the window does not', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
   for (const [width, height, times] of [[1440, 900, 1.33], [1440, 900, 2], [390, 844, 1.33], [390, 844, 2], [844, 390, 1.5], [768, 1024, 2]] as const) {
-    test(`at ${width}x${height}, with the type of the cover at ×${times}, the word moves aside and can still be read`, async ({ page }) => {
+    test(`at ${width}x${height}, with the type of the cover at ×${times}, the word moves aside and can still be read`, BOTH, async ({ page }) => {
       await page.setViewportSize({ width, height })
       await openPage(page)
       await expect.poll(async () => (await read(page, '#scene-cover')).map((row) => row.letters.length)).toEqual([6])
@@ -41,7 +41,7 @@ test.describe('if the text grows and the window does not', () => {
         expect(await coveredTexts(page, 100, '.cover')).toEqual([])
       }
       // And if room is needed the cover gets longer, and the word still fits above the text.
-      const [text, next] = await Promise.all(['.cover__text', '#proposito'].map(async (s) => (await page.locator(s).boundingBox())!))
+      const [text, next] = await Promise.all(['.cover__text', '#purpose'].map(async (s) => (await page.locator(s).boundingBox())!))
       const [row] = await read(page, '#scene-cover')
       expect(row!.y1).toBeLessThan(text!.y)
       expect(next!.y).toBeGreaterThan(text!.y + text!.height + 12)
@@ -49,7 +49,7 @@ test.describe('if the text grows and the window does not', () => {
   }
 
   for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [900, 800], [1280, 720], [1440, 900]] as const) {
-    test(`at ${width}x${height}, with all the type at double size, no text covers another or sticks out`, async ({ page }) => {
+    test(`at ${width}x${height}, with all the type at double size, no text covers another or sticks out`, BOTH, async ({ page }) => {
       await page.setViewportSize({ width, height })
       await openPage(page)
       await enlargeText(page, ':root', 2)
@@ -69,10 +69,10 @@ test.describe('if the text grows and the window does not', () => {
         const { scrollWidth, clientWidth } = document.documentElement
         if (scrollWidth > clientWidth) failures.add(`the page scrolls ${scrollWidth - clientWidth} px sideways`)
         for (const [k, a] of lines.entries()) {
-          if (a.c.left < -0.5 || a.c.right > document.documentElement.clientWidth + 0.5) failures.add(`sticks out «${a.what}»`)
+          if (a.c.left < -0.5 || a.c.right > document.documentElement.clientWidth + 0.5) failures.add(`sticks out “${a.what}”`)
           for (const b of lines.slice(k + 1)) {
             if (a.block === b.block || a.block.contains(b.block) || b.block.contains(a.block)) continue
-            if (Math.min(a.c.right, b.c.right) - Math.max(a.c.left, b.c.left) > 1 && Math.min(a.c.bottom, b.c.bottom) - Math.max(a.c.top, b.c.top) > 3) failures.add(`«${a.what}» covers «${b.what}»`)
+            if (Math.min(a.c.right, b.c.right) - Math.max(a.c.left, b.c.left) > 1 && Math.min(a.c.bottom, b.c.bottom) - Math.max(a.c.top, b.c.top) > 3) failures.add(`“${a.what}” covers “${b.what}”`)
           }
         }
         return [...failures]
@@ -86,14 +86,14 @@ test.describe('if the text grows and the window does not', () => {
     test(`at ${width}x${height}, with the page translated, the piles do not cover the text`, async ({ page }) => {
       await page.setViewportSize({ width, height })
       await openPage(page)
-      await goTo(page, '#proposito')
+      await goTo(page, '#purpose')
       await page.waitForTimeout(900)
       await translate(page)
       await page.waitForTimeout(900)
-      await goTo(page, '#proposito')
-      expect(await coveredTexts(page, 100, '#proposito')).toEqual([])
+      await goTo(page, '#purpose')
+      expect(await coveredTexts(page, 100, '#purpose')).toEqual([])
       // And they are still two piles, each on its own side.
-      const [floor] = [(await page.locator('#proposito .ground').boundingBox())!]
+      const [floor] = [(await page.locator('#purpose .ground').boundingBox())!]
       const pileHeight = (x: number) => heightAt(page, x * width, floor!.y)
       expect(await pileHeight(0.97)).toBeGreaterThan(await pileHeight(0.5))
       expect(Math.max(await pileHeight(0.12), await pileHeight(0.15), await pileHeight(0.18))).toBeGreaterThan(8)

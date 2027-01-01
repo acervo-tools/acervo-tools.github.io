@@ -1,5 +1,6 @@
 import { seededRandom } from '../base/random.ts'
-import { BLACK_BEAN, SPECIES, CHICKPEA, PEA, RED_BEAN, LENTIL, MAIZE, pickSpecies } from '../grain/species.ts'
+import { voice } from '../languages/caletre.ts'
+import { BLACK_BEAN, CHICKPEA, PEA, RED_BEAN, LENTIL, MAIZE, pickSpecies } from '../grain/species.ts'
 
 /**
  * The Caletre game, without a screen. Which grain is where, what has been asked for, what has been done and
@@ -247,16 +248,15 @@ export class Game {
   /** What has slipped into a bowl without being a red bean. */
   mistake(): string | null {
     if (this.lastMistake === null) return null
-    return `Eso es ${SPECIES[this.lastMistake]!.one}. Si no lo querías ahí, sácalo.`
+    return voice.mistake(voice.grains[this.lastMistake]!.one)
   }
 
   /** Where the memory comes from. */
   provenance(): string {
     if (!this.memory) return ''
-    if (this.memory.origin === 'corrected') return 'Lo sé porque me has corregido.'
-    if (this.memory.origin === 'told') return 'Lo sé porque me lo has dicho.'
+    const { because } = voice.memory
+    if (this.memory.origin !== 'seen') return because[this.memory.origin]
     const n = this.countByHand(this.memory.destination)
-    if (n === 0) return 'Lo sé porque te he visto hacerlo.'
-    return `Lo sé porque has llevado allí ${n === 1 ? 'una judía roja' : `${n} judías rojas`}.`
+    return n ? because.moved(n) : because.seen
   }
 }

@@ -63,7 +63,7 @@ export class Mould implements Obstacle {
     out.ny = -out.ny
   }
 
-  /** For a point outside that has the shape above and below it, such as the eye of an «e» or the mouth of a «c». */
+  /** For a point outside that has the shape above and below it, such as the eye of an “e” or the mouth of a “c”. */
   isHollow(x: number, y: number): boolean {
     let above = false
     for (let k = this.ceiling; k < this.floor; k += CELL) {

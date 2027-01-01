@@ -9,17 +9,17 @@ import { openPage, said, atRest, grainAt, askForStillness, coveredTexts, columns
 
 /** Goes to that point of the run, with 0 on arriving and 1 just before the pane is released. */
 const goToPoint = (page: Page, point: number): Promise<void> =>
-  page.locator('#proposito').evaluate((e, point) => {
+  page.locator('#purpose').evaluate((e, point) => {
     const travel = e.getBoundingClientRect().height - e.firstElementChild!.getBoundingClientRect().height
     scrollTo({ top: e.getBoundingClientRect().top + scrollY + travel * point, behavior: 'instant' })
   }, point)
 
 const travel = (page: Page): Promise<number> =>
-  page.locator('#proposito').evaluate((e) => Math.round(((e.getBoundingClientRect().height - e.firstElementChild!.getBoundingClientRect().height) / innerHeight) * 100) / 100)
+  page.locator('#purpose').evaluate((e) => Math.round(((e.getBoundingClientRect().height - e.firstElementChild!.getBoundingClientRect().height) / innerHeight) * 100) / 100)
 
 /** How much grain there is by the floor, on the left and close against the right edge. */
 async function grains(page: Page): Promise<{ tasks: number; known: number }> {
-  const floor = (await page.locator('#proposito .ground').boundingBox())!
+  const floor = (await page.locator('#purpose .ground').boundingBox())!
   const { width } = page.viewportSize()!
   const [tasks, known] = await Promise.all([
     grainAt(page, '#scene-piles', { x: 0, y: floor.y - 24, width: width * 0.4, height: 24 }),
@@ -37,7 +37,7 @@ for (const [width, height] of [[390, 700], [390, 844], [768, 1024], [1024, 700],
       const v = await page.evaluate(() => {
         const rect = (s: string): DOMRect => document.querySelector(s)!.getBoundingClientRect()
         const bottoms = [...document.querySelectorAll('.pile p')].map((e) => e.getBoundingClientRect().bottom)
-        return { pane: rect('.purpose__pane'), menu: rect('.header').bottom, title: rect('#t-purpose').top, sentence: rect('.purpose__text p').bottom, floor: rect('#proposito .ground').top, bottom: Math.max(...bottoms), next: rect('#t-caletre').top }
+        return { pane: rect('.purpose__pane'), menu: rect('.header').bottom, title: rect('#t-purpose').top, sentence: rect('.purpose__text p').bottom, floor: rect('#purpose .ground').top, bottom: Math.max(...bottoms), next: rect('#t-caletre').top }
       })
       expect(Math.abs(v.pane.top), 'at the top').toBeLessThan(1)
       expect(Math.abs(v.pane.height - height), 'exactly one window').toBeLessThan(1)
@@ -76,7 +76,7 @@ for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     await atRest(page)
     expect(await grains(page)).toEqual(atEnd)
     await expect.poll(() => said(page), 'the sentence matches the scroll position').toEqual({ sentences: [1], labels: [true, true] })
-    expect(await coveredTexts(page, 100, '#proposito')).toEqual([])
+    expect(await coveredTexts(page, 100, '#purpose')).toEqual([])
   })
 }
 
@@ -108,7 +108,7 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900], [2560, 1300
     expect(v.sizes.label).toBeGreaterThan(v.sizes.text)
     expect(v.sizes.text).toBeGreaterThanOrEqual(16)
     // The small one, above the first row of grain, which is the one that spreads out.
-    const floor = (await page.locator('#proposito .ground').boundingBox())!.y
+    const floor = (await page.locator('#purpose .ground').boundingBox())!.y
     const radius = Math.min(12, Math.max(5, width * 0.0068))
     const xs = (await columnsWithGrain(page, '#scene-piles', [floor - radius * 14, floor - radius * 2.5])).sort((a, b) => a - b)
     expect(Math.abs(xs[Math.floor(xs.length / 2)]! - v.labels[0]![0]![0]!), 'the pile, above its label').toBeLessThan(Math.max(14, width * 0.02))
@@ -118,7 +118,7 @@ for (const [width, height] of [[390, 844], [768, 1024], [1440, 900], [2560, 1300
 test('if the JavaScript never arrives, the three sentences can be read one below the other', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.route('**/*.js', (r) => r.abort())
-  await page.goto('/')
+  await page.goto('./')
   expect((await said(page)).sentences).toEqual([1, 2, 3])
   const boxes = await page.locator('.purpose__text span').evaluateAll((all) => all.map((e) => e.getBoundingClientRect()).map(({ top, bottom }) => [top, bottom] as const))
   boxes.slice(1).forEach(([top], k) => expect(top).toBeGreaterThanOrEqual(boxes[k]![1] - 1))
@@ -159,17 +159,17 @@ for (const [name, width, height, bigText, reducedMotion] of [
     await openPage(page)
     if (bigText) await page.addStyleTag({ content: 'html { font-size: 200% !important } :root { --body: 32px !important; --sentence: 40px !important; --voice: 66px !important }' })
     await expect.poll(() => travel(page)).toBe(0)
-    await page.locator('#proposito').evaluate((e) => e.scrollIntoView({ block: 'end', behavior: 'instant' }))
+    await page.locator('#purpose').evaluate((e) => e.scrollIntoView({ block: 'end', behavior: 'instant' }))
     await atRest(page)
     expect(await said(page)).toEqual({ sentences: [1, 2, 3], labels: [true, true] })
     const v = await page.evaluate(() => {
       const rect = (s: string): DOMRect => document.querySelector(s)!.getBoundingClientRect()
-      return { room: rect('.purpose__pane').bottom - Math.max(...[...document.querySelectorAll('.pile p')].map((e) => e.getBoundingClientRect().bottom)), air: rect('#proposito .ground').top - rect('.purpose__text p').bottom }
+      return { room: rect('.purpose__pane').bottom - Math.max(...[...document.querySelectorAll('.pile p')].map((e) => e.getBoundingClientRect().bottom)), air: rect('#purpose .ground').top - rect('.purpose__text p').bottom }
     })
     expect(v.room, 'nothing sticks out at the bottom').toBeGreaterThan(12)
     expect(v.air, 'the labels do not reach up to the text').toBeGreaterThan(20)
     expect((await grains(page)).known, 'and the piles are there').toBeGreaterThan(0.5)
-    expect(await coveredTexts(page, 100, '#proposito')).toEqual([])
+    expect(await coveredTexts(page, 100, '#purpose')).toEqual([])
   })
 }
 
@@ -180,7 +180,7 @@ test('if someone asks for less motion halfway, the two piles are seen finished a
   await page.waitForTimeout(500)
   await askForStillness(page, '#scene-piles')
   expect(await travel(page)).toBe(0)
-  await page.locator('#proposito').evaluate((e) => e.scrollIntoView({ block: 'end', behavior: 'instant' }))
+  await page.locator('#purpose').evaluate((e) => e.scrollIntoView({ block: 'end', behavior: 'instant' }))
   await atRest(page)
   expect((await grains(page)).known).toBeGreaterThan(0.7)
   expect(await said(page)).toEqual({ sentences: [1, 2, 3], labels: [true, true] })
@@ -206,7 +206,7 @@ test('the grain of the piles does not come out of a hard edge, it fades in below
   expect(veil).toEqual({ fades: true, position: 'sticky', outside: 'none' })
 })
 
-for (const [where, dy, reason] of [['#caletre', -200, 'stillness'], ['#caletre', 0, 'stillness'], ['#instalar', -200, 'stillness'], ['#instalar', 0, 'stillness'], ['#hebra', 0, 'text size']] as const) {
+for (const [where, dy, reason] of [['#caletre', -200, 'stillness'], ['#caletre', 0, 'stillness'], ['#install', -200, 'stillness'], ['#install', 0, 'stillness'], ['#hebra', 0, 'text size']] as const) {
   test(`if the section changes length, what is being read does not jump (${where} ${dy}, ${reason})`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await openPage(page)
@@ -227,7 +227,7 @@ for (const [where, dy, reason] of [['#caletre', -200, 'stillness'], ['#caletre',
   })
 }
 
-for (const [section, pane] of [['#proposito', '.purpose__pane'], ['#caletre', '.caletre__pane'], ['#hebra', '.hebra__pane']] as const) {
+for (const [section, pane] of [['#purpose', '.purpose__pane'], ['#caletre', '.caletre__pane'], ['#hebra', '.hebra__pane']] as const) {
   for (const point of [0, 0.5, 1]) {
     test(`if the pane is pinned and is released, it can still be seen whole, and on going back it is at the same point (${section}, ${point})`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 })

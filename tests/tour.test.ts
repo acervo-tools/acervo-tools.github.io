@@ -76,7 +76,7 @@ describe('those who play on their own', () => {
     expect(scrollDown(game, tour, 0.3)).toEqual(['move one'])
   })
 
-  test('if they choose «Hazlo tú» straight away, the other two are skipped, and it asks where', () => {
+  test('if they choose “Do it for me” straight away, the other two are skipped, and it asks where', () => {
     const game = fresh()
     const tour = new Tour(game)
     game.choose('delegate')
@@ -101,7 +101,7 @@ describe('those who play on their own', () => {
     expect(scrollDown(game, tour, 0.7, 0.6)).toEqual(['delegate', 'authorise'])
   })
 
-  test('a «No» is respected, so scrolling on does not authorise it, and then the next pile falls', () => {
+  test('a “No” is respected, so scrolling on does not authorise it, and then the next pile falls', () => {
     const game = fresh()
     const tour = new Tour(game)
     scrollDown(game, tour, AT.delegate + 0.01)
@@ -127,11 +127,11 @@ describe('those who play on their own', () => {
       game.move(g.id, 'right')
       game.move(g.id, 'tray')
     }],
-    ['you go back to «Enséñame» and then to «Ayúdame» again', 0.42, (game: Game) => {
+    ['you go back to “Teach me” and then to “Help me” again', 0.42, (game: Game) => {
       game.choose('learn')
       game.choose('assist')
     }],
-  ] as const)('if in «Ayúdame» %s, the tour does not come to a halt', (_, point, action) => {
+  ] as const)('if in “Help me” %s, the tour does not come to a halt', (_, point, action) => {
     const game = fresh()
     const tour = new Tour(game)
     scrollDown(game, tour, point)
@@ -141,7 +141,7 @@ describe('those who play on their own', () => {
     expect(game.finished).toBe(true)
   })
 
-  test('if in «Ayúdame» you move something else, scrolling down only takes beans', () => {
+  test('if in “Help me” you move something else, scrolling down only takes beans', () => {
     const game = fresh()
     const tour = new Tour(game)
     scrollDown(game, tour, 0.35)

@@ -10,10 +10,10 @@ test('nobody else learns of the visit and nothing is left stored', async ({ page
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await openPage(page)
   await throwHandful(page)
-  await way(page, 'Hazlo tú').click()
-  await answer(page, 'A la izquierda')
-  await answer(page, 'Autorizar 24 pasos')
-  await expect(page.locator('#chat')).toContainText('He hecho los 24 pasos y los he comprobado.')
+  await way(page, 'Do it for me').click()
+  await answer(page, 'The left one')
+  await answer(page, 'Allow 24 steps')
+  await expect(page.locator('#chat')).toContainText('I’ve done all 24 steps and checked them.')
   for (const e of SCENES) await page.locator(e).scrollIntoViewIfNeeded()
 
   expect(outside).toEqual([])
@@ -34,7 +34,7 @@ test('it weighs less than 350 KB, with everything loaded', async ({ page, contex
   let bytes = 0
   cdp.on('Network.loadingFinished', (e) => (bytes += e.encodedDataLength))
   await openPage(page)
-  await page.locator('#instalar').scrollIntoViewIfNeeded()
+  await page.locator('#install').scrollIntoViewIfNeeded()
   await page.waitForLoadState('networkidle')
   console.log(`      transferred: ${(bytes / 1024).toFixed(1)} KB`)
   expect(bytes).toBeGreaterThan(50_000)

@@ -1,4 +1,13 @@
 import { expect, type Locator, type Page } from '@playwright/test'
+import { english as caletreInEnglish } from '../src/languages/caletre.en.ts'
+import { spanish as caletreInSpanish } from '../src/languages/caletre.es.ts'
+import { english } from '../src/languages/page.en.ts'
+import { spanish } from '../src/languages/page.es.ts'
+
+/** For the tests that also run on the page in Spanish. */
+export const BOTH = { tag: '@both' }
+/** What is written on the page under test, and what Caletre says in it. */
+export const textsOf = (project: string) => (project === 'spanish' ? { page: spanish, caletre: caletreInSpanish } : { page: english, caletre: caletreInEnglish })
 
 export const SCENES = [
   '#scene-cover',
@@ -30,7 +39,7 @@ export async function openPage(page: Page, wait = true, anchor = ''): Promise<vo
       })
     }
   })
-  await page.goto(`/${anchor}`)
+  await page.goto(`./${anchor}`)
   if (wait) await expect(page.locator('#scene-cover')).toHaveClass(/painted/)
 }
 
@@ -189,7 +198,7 @@ export function gaps(page: Page, scene: string, row: Row, { x0, x1 }: Letter): P
   )
 }
 
-/** Like the «zoom text only» of Safari and Firefox. */
+/** Like the “zoom text only” of Safari and Firefox. */
 export const enlargeText = (page: Page, where: string, times: number): Promise<void> =>
   page.evaluate(
     ([where, times]) => {
@@ -314,7 +323,7 @@ export async function findGrain(page: Page, name: string): Promise<{ x: number; 
     const says = await notice.textContent()
     const c = (await page.locator('#ring').boundingBox())!
     seen.add(says)
-    if (says?.startsWith(`${name}, en la bandeja`)) return { x: c.x + c.width / 2, y: c.y + c.height / 2 }
+    if (says?.startsWith(`${name}, in the tray`)) return { x: c.x + c.width / 2, y: c.y + c.height / 2 }
     const blocked = where === `${c.x} ${c.y}`
     where = `${c.x} ${c.y}`
     if (blocked) direction = direction === 'ArrowLeft' ? 'ArrowRight' : 'ArrowLeft'
@@ -329,7 +338,7 @@ export async function centre(where: Locator): Promise<{ x: number; y: number }> 
 }
 
 /** The three ways, at the foot of the panel. */
-export const way = (page: Page, name: 'Enséñame' | 'Ayúdame' | 'Hazlo tú'): Locator => page.locator('.panel__modes').getByRole('button', { name, exact: true })
+export const way = (page: Page, name: string): Locator => page.locator('.panel__modes').getByRole('button', { name, exact: true })
 /** The last button with that name in the conversation. */
 export const action = (page: Page, name: string | RegExp): Locator => page.locator('#chat').getByRole('button', { name, exact: true }).last()
 /**

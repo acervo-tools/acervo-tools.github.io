@@ -1,71 +1,68 @@
 <!doctype html>
-<html lang="es" class="no-js">
+<html lang="{{lang}}" class="no-js">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Acervo, herramientas para usar la IA</title>
+    <title>{{title}}</title>
     <meta
       name="description"
-      content="Acervo es un conjunto de herramientas con las que usar la IA para aprender lo que te interesa y quitarte de encima lo que no. Su código será abierto."
+      content="{{whatItIs}}"
     />
     <meta name="theme-color" content="#EFF3F6" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/src/fonts/archivo-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- addresses -->
     <script>document.documentElement.className = 'js'</script>
+    <!-- first-visit -->
     <link rel="stylesheet" href="/src/styles/styles.css" />
   </head>
   <body>
-    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <a class="skip-link" href="#content">{{skip}}</a>
 
     <header class="header">
-      <a class="brand" href="#acervo" aria-label="Acervo, volver al principio"><!-- logo:acervo --></a>
-      <nav class="menu" aria-label="Partes de la página">
-        <a href="#proposito">La idea</a>
+      <a class="brand" href="#acervo" aria-label="{{toTop}}"><!-- logo:acervo --></a>
+      <nav class="menu" aria-label="{{sections}}">
+        <a href="#purpose">{{idea}}</a>
         <a href="#caletre">Caletre</a>
         <a href="#hebra">Hebra</a>
-        <a href="#instalar">Instalar</a>
+        <a href="#install">{{install}}</a>
       </nav>
-      <a class="source" href="https://github.com/acervo-tools" aria-label="Acervo en GitHub">
+      <a class="source" href="https://github.com/acervo-tools" aria-label="{{github}}">
         <svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M6.766 11.328c-2.063-.25-3.516-1.734-3.516-3.656 0-.781.281-1.625.75-2.188-.203-.515-.172-1.609.063-2.062.625-.078 1.468.25 1.968.703.594-.187 1.219-.281 1.985-.281.765 0 1.39.094 1.953.265.484-.437 1.344-.765 1.969-.687.218.422.25 1.515.046 2.047.5.593.766 1.39.766 2.203 0 1.922-1.453 3.375-3.547 3.64.531.344.89 1.094.89 1.954v1.625c0 .468.391.734.86.547C13.781 14.359 16 11.53 16 8.03 16 3.61 12.406 0 7.984 0 3.563 0 0 3.61 0 8.031a7.88 7.88 0 0 0 5.172 7.422c.422.156.828-.125.828-.547v-1.25c-.219.094-.5.156-.75.156-1.031 0-1.64-.562-2.078-1.609-.172-.422-.36-.672-.719-.719-.187-.015-.25-.093-.25-.187 0-.188.313-.328.625-.328.453 0 .844.281 1.25.86.313.452.64.655 1.031.655s.641-.14 1-.5c.266-.265.47-.5.657-.656" /></svg>
       </a>
-      <p class="languages" role="group" aria-label="La página está en español y pronto estará también en inglés">
-        <span aria-current="true">ES</span> <span class="soon">EN</span>
-      </p>
+      <!-- languages -->
     </header>
 
-    <main id="contenido">
+    <main id="content">
       <section id="acervo" class="cover" aria-labelledby="tagline">
         <div class="cover__face" id="scene-cover">
           <div class="cover__word lettering"><!-- word:acervo --></div>
           <div class="cover__text">
-            <h1 id="tagline">Inteligencia artificial para ampliar tus capacidades, no para sustituirlas.</h1>
-            <p>
-              Acervo es un conjunto de herramientas con las que usar la IA para aprender lo que te interesa y quitarte de
-              encima lo que no. Su código será abierto.
-            </p>
+            <h1 id="tagline">{{headline}}</h1>
+            <p>{{whatItIs}}</p>
           </div>
           <canvas aria-hidden="true"></canvas>
         </div>
       </section>
 
-      <section id="proposito" class="purpose" aria-labelledby="t-purpose">
-        <div class="purpose__pane" data-section="proposito">
+      <section id="purpose" class="purpose" aria-labelledby="t-purpose">
+        <div class="purpose__pane" data-section="purpose">
           <div class="purpose__text">
-            <h2 id="t-purpose">Medimos Acervo por dos montones.</h2>
+            <h2 id="t-purpose">{{piles}}</h2>
             <p>
-              <span>Uno crece cuando te quita trabajo.</span> <span>El otro, cuando aprendes.</span>
-              <span>Una herramienta que solo te quita trabajo te deja igual que estabas.</span>
+              <span>{{pilesOne}}</span> <span>{{pilesOther}}</span>
+              <span>{{pilesWhy}}</span>
             </p>
           </div>
           <div class="purpose__scene" id="scene-piles">
             <div class="ground">
               <div class="pile">
-                <h3>Tareas resueltas</h3>
-                <p>Lo que no te apetece aprender lo delegas, y ya está. Eso lo decides tú.</p>
+                <h3>{{done}}</h3>
+                <p>{{doneText}}</p>
               </div>
               <div class="pile">
-                <h3>Cosas que ya sabes hacer</h3>
-                <p>Lo que aprendes se queda contigo, aunque apagues el ordenador.</p>
+                <h3>{{learned}}</h3>
+                <p>{{learnedText}}</p>
               </div>
             </div>
             <canvas aria-hidden="true"></canvas>
@@ -76,35 +73,35 @@
       <section id="caletre" class="caletre" aria-labelledby="t-caletre" data-section="caletre">
         <div class="caletre__pane">
           <div class="caletre__text">
-            <h2 id="t-caletre">Caletre te ayuda de tres maneras.</h2>
-            <p class="caletre__headline" id="caletre-headline">Tú eliges cuál.</p>
+            <h2 id="t-caletre">{{caletre}}</h2>
+            <p class="caletre__headline" id="caletre-headline">{{headline.choose}}</p>
           </div>
-          <div class="panel" id="panel" role="group" aria-label="El panel de Caletre">
+          <div class="panel" id="panel" role="group" aria-label="{{panel}}">
             <p class="panel__head">
               <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1.2 8S3.7 3.6 8 3.6 14.8 8 14.8 8 12.3 12.4 8 12.4 1.2 8 1.2 8Z" /><circle cx="8" cy="8" r="2" /></svg>
-              Caletre ve este juego
+              {{sees}}
             </p>
             <!-- This is what is read without JavaScript or without WebGL. With the game running, the program writes it. -->
-            <div class="panel__chat" id="chat" role="log" aria-live="off" tabindex="0" aria-label="Conversación">
-              <p class="says says--you"><span class="visually-hidden">Tú dices </span>Separa las judías rojas</p>
+            <div class="panel__chat" id="chat" role="log" aria-live="off" tabindex="0" aria-label="{{conversation}}">
+              <p class="says says--you"><span class="visually-hidden">{{panel.youSay}} </span>{{panel.request}}</p>
               <div class="card">
-                <p class="card__title">¿Cómo lo hacemos?</p>
+                <p class="card__title">{{panel.how}}</p>
                 <ul>
-                  <li class="option"><b>Enséñame</b> <span>Lo haces tú. Te digo cómo y compruebo cada paso.</span></li>
-                  <li class="option"><b>Ayúdame</b> <span>A medias. Eliges qué pasos me dejas.</span></li>
-                  <li class="option"><b>Hazlo tú</b> <span>Lo hago yo. Antes te enseño el plan.</span></li>
+                  <li class="option"><b>{{learn.name}}</b> <span>{{learn.explanation}}</span></li>
+                  <li class="option"><b>{{assist.name}}</b> <span>{{assist.explanation}}</span></li>
+                  <li class="option"><b>{{delegate.name}}</b> <span>{{delegate.explanation}}</span></li>
                 </ul>
               </div>
             </div>
             <div class="panel__foot">
-              <div class="panel__modes" role="group" aria-label="Cómo quieres hacerlo">
-                <button type="button" data-mode="learn" aria-pressed="false" title="Lo haces tú. Te digo cómo y compruebo cada paso.">Enséñame</button>
-                <button type="button" data-mode="assist" aria-pressed="false" title="A medias. Eliges qué pasos me dejas.">Ayúdame</button>
-                <button type="button" data-mode="delegate" aria-pressed="false" title="Lo hago yo. Antes te enseño el plan.">Hazlo tú</button>
+              <div class="panel__modes" role="group" aria-label="{{ways}}">
+                <button type="button" data-mode="learn" aria-pressed="false" title="{{learn.explanation}}">{{learn.name}}</button>
+                <button type="button" data-mode="assist" aria-pressed="false" title="{{assist.explanation}}">{{assist.name}}</button>
+                <button type="button" data-mode="delegate" aria-pressed="false" title="{{delegate.explanation}}">{{delegate.name}}</button>
               </div>
               <div class="panel__composer">
-                <span id="panel-hint" aria-hidden="true">Pregúntame o pídeme algo</span>
-                <button type="button" id="stop" hidden>Detener</button>
+                <span id="panel-hint" aria-hidden="true">{{panel.hint}}</span>
+                <button type="button" id="stop" hidden>{{panel.stop}}</button>
               </div>
             </div>
           </div>
@@ -119,18 +116,15 @@
               id="table-focus"
               role="application"
               tabindex="0"
-              aria-label="Bandeja con 90 granos y dos cuencos"
+              aria-label="{{table}}"
               aria-describedby="table-help"
             ></div>
             <span class="ring" id="ring" hidden></span>
             <span class="tag" id="tag" hidden></span>
           </div>
-          <p class="caletre__note only-no-js">El juego necesita JavaScript.</p>
-          <p class="caletre__note only-no-grain">El juego necesita WebGL, y este navegador no lo tiene o lo tiene apagado.</p>
-          <p class="visually-hidden" id="table-help">
-            Con el teclado, elige un grano con las flechas y cógelo con Intro. Déjalo en un cuenco con la flecha izquierda o
-            la derecha, o suéltalo con Escape.
-          </p>
+          <p class="caletre__note only-no-js">{{needsJavaScript}}</p>
+          <p class="caletre__note only-no-grain">{{needsWebGL}}</p>
+          <p class="visually-hidden" id="table-help">{{keyboard}}</p>
           <p class="visually-hidden" id="table-notice" aria-live="polite"></p>
         </div>
       </section>
@@ -138,11 +132,11 @@
       <section id="hebra" class="hebra" aria-labelledby="t-hebra">
         <div class="hebra__pane">
           <div class="hebra__text">
-            <h2 id="t-hebra">Hebra será el hilo entre dos Caletres.</h2>
+            <h2 id="t-hebra">{{hebra}}</h2>
             <p>
-              <span>Cada persona guarda lo suyo.</span> <span>Tú tiendes el hilo.</span>
-              <span>La otra persona dice que sí.</span> <span>Pasa solo lo que tú eliges.</span>
-              <span>Y cualquiera puede cortarlo.</span>
+              <span>{{hebraOwn}}</span> <span>{{hebraOffer}}</span>
+              <span>{{hebraYes}}</span> <span>{{hebraChoose}}</span>
+              <span>{{hebraCut}}</span>
             </p>
           </div>
           <div class="hebra__scene" id="scene-hebra">
@@ -150,31 +144,31 @@
             <canvas aria-hidden="true"></canvas>
           </div>
           <div class="hebra__names">
-            <p id="hebra-yours">Tu montón</p>
-            <p id="hebra-theirs">El de la otra persona</p>
+            <p id="hebra-yours">{{yours}}</p>
+            <p id="hebra-theirs">{{theirs}}</p>
           </div>
         </div>
       </section>
 
-      <section id="instalar" class="install" aria-labelledby="t-install">
+      <section id="install" class="install" aria-labelledby="t-install">
         <div class="install__text">
-          <h2 id="t-install">Caletre se instalará en tres pasos.</h2>
-          <p>Pronto en tu Mac.</p>
+          <h2 id="t-install">{{steps}}</h2>
+          <p>{{soon}}</p>
         </div>
         <div class="install__steps" id="scene-install">
           <div class="bar" aria-hidden="true"></div>
           <ol>
             <li>
-              <h3>Prepara el Mac</h3>
-              <p>Hacen falta macOS 26 o posterior, Xcode 27.3 y Claude Code con tu sesión iniciada. Caletre piensa con Claude, en la nube.</p>
+              <h3>{{prepare}}</h3>
+              <p>{{prepareText}}</p>
             </li>
             <li>
-              <h3>Descarga el código</h3>
-              <p>Estará en GitHub, aunque todavía no se ha publicado.</p>
+              <h3>{{download}}</h3>
+              <p>{{downloadText}}</p>
             </li>
             <li>
-              <h3>Ábrelo</h3>
-              <p>Caletre se queda en la barra de menús para cuando lo necesites.</p>
+              <h3>{{open}}</h3>
+              <p>{{openText}}</p>
             </li>
           </ol>
           <canvas aria-hidden="true"></canvas>
@@ -183,8 +177,9 @@
     </main>
 
     <footer class="footer">
-      <p>Acervo, Caletre y Hebra. Un proyecto personal en construcción.</p>
-      <p>La letra es Archivo, con licencia OFL. Sin cookies ni analítica ni nada de terceros.</p>
+      <p>{{about}}</p>
+      <p>{{credits}}</p>
+      <!-- languages -->
     </footer>
 
     <script type="module" src="/src/main.ts"></script>

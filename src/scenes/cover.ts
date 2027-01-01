@@ -7,7 +7,7 @@ const HANDFUL = 34
 
 /**
  * The cover. Grain rains from one side of the window to the other and where there is a letter it stays, until
- * «acervo» can be read.
+ * “acervo” can be read.
  */
 export class Cover extends GrainWord {
   private readonly word: HTMLElement

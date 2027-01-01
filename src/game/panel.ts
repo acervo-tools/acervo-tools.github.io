@@ -1,5 +1,6 @@
 import { mustFind, isStrayClick } from '../base/page.ts'
-import { advice, headline, together, MODES, plan, practice, memory, type Order, type Card } from './phrases.ts'
+import { voice } from '../languages/caletre.ts'
+import { advice, headline, together, plan, practice, memory, type Order, type Card } from './phrases.ts'
 import type { Game, Mode } from './logic.ts'
 
 type Child = Node | string | false | null | undefined
@@ -11,8 +12,10 @@ function create(tag: string, className: string, ...children: Child[]): HTMLEleme
   return e
 }
 
-const says = (who: 'Tú' | 'Caletre', text: string): HTMLElement =>
-  create('p', who === 'Tú' ? 'says says--you' : 'says', create('span', 'visually-hidden', who === 'Tú' ? 'Tú dices ' : 'Caletre dice '), text)
+const WAYS: readonly Mode[] = ['learn', 'assist', 'delegate']
+
+const says = (who: 'You' | 'Caletre', text: string): HTMLElement =>
+  create('p', who === 'You' ? 'says says--you' : 'says', create('span', 'visually-hidden', `${who === 'You' ? voice.panel.youSay : voice.panel.caletreSays} `), text)
 
 /** What can be asked for from the panel. */
 export interface Actions {
@@ -65,7 +68,7 @@ export class Panel {
     if (list.scrollTop) list.scrollTop = 0
     this.shown.clear()
     this.following = false
-    this.show('asks', () => says('Tú', 'Separa las judías rojas'))
+    this.show('asks', () => says('You', voice.panel.request))
     this.show('mode', () => this.ways())
     this.update()
     this.following = true
@@ -78,14 +81,14 @@ export class Panel {
     for (const key of ['advice', 'together', 'mistake']) this.release(key)
     if (game.mode === 'delegate') this.release('plan')
     if (first) this.show('mode', () => this.ways(), 'chosen')
-    else this.show('chooses', () => says('Tú', MODES.find((m) => m.mode === game.mode)!.name), '', true)
+    else this.show('chooses', () => says('You', voice.modes[game.mode!].name), '', true)
     if (game.mode === 'learn') this.show('advice', () => says('Caletre', advice(game)))
   }
 
   /** Another pile falls. What came before stays written, but it is no longer updated. */
   nextPile(): void {
     for (const key of [...this.shown.keys()]) this.release(key)
-    this.show('chooses', () => says('Tú', 'Otra vez, con este montón'))
+    this.show('chooses', () => says('You', voice.panel.again))
   }
 
   /** Brings the panel up to date with the game. */
@@ -100,7 +103,7 @@ export class Panel {
     }
     this.showHeadline()
     for (const b of this.modes) b.setAttribute('aria-pressed', String(b.dataset['mode'] === mode))
-    this.hint.textContent = MODES.find((m) => m.mode === mode)?.hint ?? 'Pregúntame o pídeme algo'
+    this.hint.textContent = mode ? voice.modes[mode].hint : voice.panel.hint
     this.hint.parentElement!.classList.toggle('working', working)
 
     this.showPractice()
@@ -108,7 +111,7 @@ export class Panel {
     this.showOrRemove('mistake', game.mistake(), (text) => says('Caletre', text))
     this.showOrRemove('plan', plan(game), (t) => this.card(t))
     this.showMemory()
-    this.showOrRemove('nextPile', game.round === 1 && game.finished && !working ? 'Echar otro montón, a ver si se acuerda' : null, (text) => this.button('pill', text, () => this.actions.order('nextPile')))
+    this.showOrRemove('nextPile', game.round === 1 && game.finished && !working ? voice.panel.nextPile : null, (text) => this.button('pill', text, () => this.actions.order('nextPile')))
 
     if (!working && document.activeElement === stopButton) this.lostFocus = 'plan'
     this.returnFocus()
@@ -126,15 +129,16 @@ export class Panel {
     if (this.animated()) this.headline.animate({ opacity: [0, 1], translate: ['0 12px', '0 0'] }, { duration: 420, easing: 'ease-out' })
   }
 
-  /** «¿Cómo lo hacemos?», the way the application asks it. */
+  /** “How shall we do it?”, the way the application asks it. */
   private ways(): HTMLElement {
-    const chosen = MODES.find((m) => m.mode === this.game.mode)
-    if (chosen) return this.card({ title: 'Separar las judías rojas', note: `«${chosen.name}». ${chosen.explanation}` })
+    const { mode: chosen } = this.game
+    if (chosen) return this.card({ title: voice.plan.title, note: voice.panel.chosen(voice.modes[chosen].name, voice.modes[chosen].explanation) })
     return create(
       'div',
       'card card--waiting',
-      create('p', 'card__title', '¿Cómo lo hacemos?'),
-      ...MODES.map(({ mode, name, explanation }) => {
+      create('p', 'card__title', voice.panel.how),
+      ...WAYS.map((mode) => {
+        const { name, explanation } = voice.modes[mode]
         const b = this.button('option', '', () => this.actions.choose(mode))
         // The space cannot be seen, but it separates the name from the explanation when read aloud.
         b.append(create('b', '', name), ' ', create('span', '', explanation))
@@ -163,12 +167,12 @@ export class Panel {
             create('small', '', r.title),
             create('p', '', r.text),
             r.origin && create('small', '', r.origin),
-            create('div', 'memory__actions', this.button('text', 'Corregir', () => this.actions.order('correct')), this.button('text', 'Olvidar', () => this.actions.order('forget'))),
+            create('div', 'memory__actions', this.button('text', voice.memory.correct, () => this.actions.order('correct')), this.button('text', voice.memory.forget, () => this.actions.order('forget'))),
           ),
         JSON.stringify(r),
       )
     } else if (this.shown.has('memory') && !this.game.memory) {
-      this.show('memory', () => create('p', 'card__note', 'Un recuerdo olvidado.'), 'forgotten')
+      this.show('memory', () => create('p', 'card__note', voice.memory.forgotten), 'forgotten')
       this.shown.delete('memory')
     }
   }
@@ -178,7 +182,7 @@ export class Panel {
       'div',
       t.waiting ? 'card card--waiting' : 'card',
       create('p', 'card__title', t.title),
-      t.steps && create('ol', 'lesson', ...t.steps.map((p) => create('li', p.state, create('span', '', p.text), p.state === 'now' && create('small', '', 'Se marca solo cuando lo hagas.')))),
+      t.steps && create('ol', 'lesson', ...t.steps.map((p) => create('li', p.state, create('span', '', p.text), p.state === 'now' && create('small', '', voice.learn.now)))),
       t.line && create('p', `step step--${t.line.state}`, t.line.text),
       t.success && create('p', 'card__success', t.success),
       t.note && create('p', 'card__note', t.note),

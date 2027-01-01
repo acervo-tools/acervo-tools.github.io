@@ -42,7 +42,7 @@ describe('learn', () => {
     expect(game.mistake()).toBeNull()
     const other = game.grains.find((g) => g.species !== RED_BEAN)!
     game.move(other.id, 'left')
-    expect(game.mistake()).toMatch(/^Eso es una? .+\. Si no lo querías ahí, sácalo\.$/)
+    expect(game.mistake()).toMatch(/^That’s an? .+\. If you didn’t want it there, take it out\.$/)
     expect(game.score).toBe(2)
     game.move(other.id, 'tray')
     expect(game.mistake()).toBeNull()
@@ -106,7 +106,7 @@ describe('delegate', () => {
     expect(at(game, 'tray')).toBe(24)
   })
 
-  test('«No» leaves everything where it was', () => {
+  test('“No” leaves everything where it was', () => {
     const game = fresh()
     game.choose('delegate')
     game.answer('left')
@@ -299,7 +299,7 @@ describe('remembering', () => {
     const game = fresh()
     move(game, 3, 'left')
     expect(game.memory).toEqual({ destination: 'left', origin: 'seen' })
-    expect(game.provenance()).toBe('Lo sé porque has llevado allí 3 judías rojas.')
+    expect(game.provenance()).toBe('I know because you took 3 red beans there.')
   })
 
   test('if you then return them to the tray, it does not say you have taken zero', () => {
@@ -308,7 +308,7 @@ describe('remembering', () => {
     const { id } = game.grains.find((g) => g.species === RED_BEAN)!
     game.move(id, 'right')
     game.move(id, 'tray')
-    expect(game.provenance()).toBe('Lo sé porque te he visto hacerlo.')
+    expect(game.provenance()).toBe('I know because I saw you do it.')
   })
 
   test('if you tell it when delegating, it remembers that too', () => {
@@ -316,7 +316,7 @@ describe('remembering', () => {
     game.choose('delegate')
     game.answer('right')
     expect(game.memory).toEqual({ destination: 'right', origin: 'told' })
-    expect(game.provenance()).toBe('Lo sé porque me lo has dicho.')
+    expect(game.provenance()).toBe('I know because you told me.')
   })
 
   test('correcting it changes what it remembers, and the plan on show', () => {
@@ -325,7 +325,7 @@ describe('remembering', () => {
     game.choose('delegate')
     expect(plan(game)).toMatchObject({ remaining: 21, destination: 'left' })
     game.correct()
-    expect(game.provenance()).toBe('Lo sé porque me has corregido.')
+    expect(game.provenance()).toBe('I know because you corrected me.')
     expect(plan(game)).toMatchObject({ phase: 'plan', remaining: 24, destination: 'right' })
     carryOut(game)
     expect([at(game, 'right'), at(game, 'left')]).toEqual([24, 0])
@@ -370,7 +370,7 @@ describe('next pile', () => {
     expect(game.mode).toBe('delegate')
     expect(game.grains.every((g) => g.place === 'tray')).toBe(true)
     expect(plan(game)).toEqual({ phase: 'plan', remaining: 24, done: 0, destination: 'right' })
-    expect(game.provenance()).toBe('Lo sé porque has llevado allí 4 judías rojas.')
+    expect(game.provenance()).toBe('I know because you took 4 red beans there.')
   })
 
   test('if it had forgotten, it asks as it did the first time', () => {

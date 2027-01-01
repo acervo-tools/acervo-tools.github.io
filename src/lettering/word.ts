@@ -42,7 +42,7 @@ export function compose(text: string, width: number, height: number, { weight = 
   return { text, letters, width, height, T, W }
 }
 
-/** How far it really rises from where it rests, because the «l» and the «t» go above the height of the «a». */
+/** How far it really rises from where it rests, because the “l” and the “t” go above the height of the “a”. */
 export function ascentOf(word: Word): number {
   let ceiling = Infinity
   for (const q of toPolygons(outlinesOf(word), 0.5)) for (let k = 1; k < q.length; k += 2) ceiling = Math.min(ceiling, q[k]!)

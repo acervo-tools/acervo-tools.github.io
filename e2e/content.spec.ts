@@ -1,39 +1,39 @@
 import { expect, test, type Page } from '@playwright/test'
-import { openPage, SCENES, grainAt, read } from './page.ts'
+import { BOTH, openPage, SCENES, grainAt, read } from './page.ts'
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } })
 
 test('the cover says what it is and each thing is defined', async ({ page }) => {
   await openPage(page)
-  await expect(page.locator('h1')).toHaveText('Inteligencia artificial para ampliar tus capacidades, no para sustituirlas.')
+  await expect(page.locator('h1')).toHaveText('Artificial intelligence to expand your abilities, not to replace them.')
   await expect(page.locator('h1')).toBeInViewport({ ratio: 1 })
   // Acervo is not an AI, it is a set of tools for using one. And whoever finds it in a search engine is told the same.
-  const whatItIs = 'Acervo es un conjunto de herramientas con las que usar la IA para aprender lo que te interesa y quitarte de encima lo que no.'
-  await expect(page.locator('.cover__text p')).toHaveText(`${whatItIs} Su código será abierto.`)
-  await expect(page).toHaveTitle('Acervo, herramientas para usar la IA')
+  const whatItIs = 'Acervo is a set of tools for using AI to learn what interests you and hand off what doesn’t.'
+  await expect(page.locator('.cover__text p')).toHaveText(`${whatItIs} The code will be open.`)
+  await expect(page).toHaveTitle('Acervo, tools for using AI')
   expect(await page.locator('meta[name=description]').getAttribute('content')).toContain(whatItIs)
   // And nothing else. First the word, and below it the headline and what explains it.
   await expect(page.locator('.cover__face :is(h1, h2, p, a, button)')).toHaveCount(2)
   expect(await page.locator('.cover__face > *').evaluateAll((all) => all.map((e) => e.classList[0] ?? e.localName))).toEqual(['cover__word', 'cover__text', 'canvas'])
-  await expect(page.locator('#caletre h2')).toHaveText('Caletre te ayuda de tres maneras.')
-  await expect(page.locator('#hebra h2')).toHaveText('Hebra será el hilo entre dos Caletres.')
+  await expect(page.locator('#caletre h2')).toHaveText('Caletre helps you in three ways.')
+  await expect(page.locator('#hebra h2')).toHaveText('Hebra will be the thread between two Caletres.')
 })
 
 test('the page is five sections, and the menu leads to the four that follow the cover', async ({ page }) => {
   await openPage(page)
-  expect(await page.locator('main > section').evaluateAll((all) => all.map((e) => e.id))).toEqual(['acervo', 'proposito', 'caletre', 'hebra', 'instalar'])
-  expect(await page.locator('.menu a').evaluateAll((all) => all.map((e) => `${e.textContent} ${e.getAttribute('href')}`))).toEqual(['La idea #proposito', 'Caletre #caletre', 'Hebra #hebra', 'Instalar #instalar'])
+  expect(await page.locator('main > section').evaluateAll((all) => all.map((e) => e.id))).toEqual(['acervo', 'purpose', 'caletre', 'hebra', 'install'])
+  expect(await page.locator('.menu a').evaluateAll((all) => all.map((e) => `${e.textContent} ${e.getAttribute('href')}`))).toEqual(['The idea #purpose', 'Caletre #caletre', 'Hebra #hebra', 'Install #install'])
 })
 
 test('it says what does not exist yet, and offers nothing that is not there', async ({ page }) => {
   await openPage(page)
   // Hebra is told in the future tense, and the install section says that it cannot be done yet.
-  await expect(page.locator('#hebra h2')).toContainText('será')
-  await expect(page.locator('#instalar')).toContainText('se instalará')
-  await expect(page.locator('#instalar')).toContainText('Pronto')
-  await expect(page.locator('#instalar')).toContainText('todavía no se ha publicado')
-  // No downloads and no mailing lists. All the links stay within the page, except the GitHub one.
-  const links = await page.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')))
+  await expect(page.locator('#hebra h2')).toContainText('will be')
+  await expect(page.locator('#install')).toContainText('will install')
+  await expect(page.locator('#install')).toContainText('soon')
+  await expect(page.locator('#install')).toContainText('hasn’t been published yet')
+  // No downloads and no mailing lists. All the links stay within the page, except the GitHub one and the language ones.
+  const links = await page.locator('a:not(.languages a)').evaluateAll((as) => as.map((a) => a.getAttribute('href')))
   expect(links.filter((h) => !h?.startsWith('#'))).toEqual(['https://github.com/acervo-tools'])
   await expect(page.locator('a[download], form, input[type=email]')).toHaveCount(0)
 })
@@ -42,14 +42,14 @@ test('at the top, the GitHub icon leads to the organisation, and it tells whoeve
   await openPage(page)
   const source = page.locator('.header .source')
   await expect(source).toHaveAttribute('href', 'https://github.com/acervo-tools')
-  await expect(source).toHaveAccessibleName('Acervo en GitHub')
+  await expect(source).toHaveAccessibleName('Acervo on GitHub')
   // Only the drawing, without the word.
   await expect(source).toHaveText('')
   await expect(source.locator('svg')).toBeVisible()
   await expect(source.locator('svg')).toHaveAttribute('aria-hidden', 'true')
 })
 
-test('nothing written has a colon or a semicolon, not even what is only heard', async ({ page }) => {
+test('nothing written has a colon or a semicolon, not even what is only heard', BOTH, async ({ page }) => {
   await openPage(page)
   const written = await page.evaluate(() => {
     const texts = [document.title, document.querySelector('meta[name=description]')!.getAttribute('content')!]
@@ -64,21 +64,12 @@ test('nothing written has a colon or a semicolon, not even what is only heard', 
   expect(written.filter((t) => /[:;]/.test(t))).toEqual([])
 })
 
-test('the header says which language the page is in, and offers none that does not exist', async ({ page }) => {
-  await openPage(page)
-  const languages = page.locator('.header .languages')
-  await expect(languages).toHaveAccessibleName('La página está en español y pronto estará también en inglés')
-  await expect(languages.locator('[aria-current]')).toHaveText('ES')
-  await expect(languages.locator('.soon')).toHaveText('EN')
-  await expect(languages.locator('a, button')).toHaveCount(0)
-})
-
 test('the third sentence about the piles makes sense without remembering the other two', async ({ page }) => {
   await openPage(page)
   await expect(page.locator('.purpose__text span')).toHaveText([
-    'Uno crece cuando te quita trabajo.',
-    'El otro, cuando aprendes.',
-    'Una herramienta que solo te quita trabajo te deja igual que estabas.',
+    'One grows when it takes work off your hands.',
+    'The other, when you learn.',
+    'A tool that only takes work away leaves you just as you were.',
   ])
 })
 
@@ -86,11 +77,11 @@ test('Caletre ends with the panel and the game, with no note below and no names 
   await openPage(page)
   await expect(page.locator('.caletre__pane > :visible:not(.visually-hidden)')).toHaveCount(3)
   await expect(page.locator('#table')).toHaveText('')
-  await expect(page.locator('#caletre')).not.toContainText(/Esto es un juego|piloto/)
+  await expect(page.locator('#caletre')).not.toContainText(/This is a game|pilot/)
 })
 
 for (const width of [320, 360, 540, 683, 768, 900, 1101, 1200, 1280, 1440, 1920]) {
-  test(`at ${width} px there is no sideways scrolling and no text sticks out`, async ({ page }) => {
+  test(`at ${width} px there is no sideways scrolling and no text sticks out`, BOTH, async ({ page }) => {
     await page.setViewportSize({ width, height: width < 500 ? 740 : 900 })
     await openPage(page)
     for (const e of SCENES) await page.locator(e).scrollIntoViewIfNeeded()
@@ -127,7 +118,7 @@ const WINDOWS = [
   [1024, 700], [1280, 720], [1366, 650], [1366, 768], [1440, 900], [1920, 1080],
 ] as const
 for (const [width, height] of WINDOWS) {
-  test(`at ${width}x${height} the word goes above the text of the cover, without covering it, and is what stands out most`, async ({ page }) => {
+  test(`at ${width}x${height} the word goes above the text of the cover, without covering it, and is what stands out most`, BOTH, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await openPage(page)
     const boxes = await page.evaluate(() => {
@@ -152,7 +143,7 @@ for (const [width, height] of WINDOWS) {
     expect(Math.abs(box.x + box.width / 2 - width / 2), 'which is centred').toBeLessThan(1)
     const [top, bottom] = [Math.min(...boxes.map((c) => c.y)), Math.max(...boxes.map((c) => c.y + c.height))]
     expect(top - y1, 'the text goes below').toBeGreaterThanOrEqual(12)
-    const next = (await page.locator('#proposito').boundingBox())!
+    const next = (await page.locator('#purpose').boundingBox())!
     expect(next.y - bottom, 'there is air below').toBeGreaterThanOrEqual(20)
     // Below the letters, but in the first window, so that nobody has to scroll to find out what this is.
     expect(bottom, 'all of it readable without scrolling').toBeLessThanOrEqual(height)
@@ -162,7 +153,7 @@ for (const [width, height] of WINDOWS) {
 test('without JavaScript everything can be read and the words are still drawn', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.locator('h1')).toBeVisible()
   await expect(page.locator('.cover__word svg')).toBeVisible()
   await expect(page.locator('#scene-hebra svg').first()).toBeVisible()
@@ -190,12 +181,12 @@ const MISSING = {
 const ROOMY = [[390, 844], [768, 1024], [1366, 650], [1440, 900], [1920, 900], [2560, 1000]] as const
 const TIGHT = [[320, 568], [320, 256], [667, 375], [844, 390], [1440, 390]] as const
 for (const [missing, prepare] of Object.entries(MISSING)) for (const [width, height] of missing === 'without JavaScript' ? [...ROOMY, ...TIGHT] : TIGHT) {
-  test(`${missing}, at ${width}x${height} the text of the cover goes below the drawn word, without covering it or what comes next`, async ({ browser }) => {
+  test(`${missing}, at ${width}x${height} the text of the cover goes below the drawn word, without covering it or what comes next`, BOTH, async ({ browser }) => {
     const context = await browser.newContext({ javaScriptEnabled: missing !== 'without JavaScript', viewport: { width, height } })
     const page = await context.newPage()
     await prepare(page)
-    await page.goto('/')
-    const [text, word, next] = await Promise.all(['.cover__text', '.cover__word path', '#proposito'].map(async (s) => (await page.locator(s).boundingBox())!))
+    await page.goto('./')
+    const [text, word, next] = await Promise.all(['.cover__text', '.cover__word path', '#purpose'].map(async (s) => (await page.locator(s).boundingBox())!))
     const menu = (await page.locator('.header').boundingBox())!
     expect(word!.y - (menu.y + menu.height), 'the word starts below the menu').toBeGreaterThanOrEqual(12)
     expect(text!.y - (word!.y + word!.height), 'it ends before the text').toBeGreaterThanOrEqual(12)
@@ -211,12 +202,12 @@ test('without WebGL the whole page can be seen and there are no errors', async (
   const errors: string[] = []
   page.on('pageerror', (e) => errors.push(String(e)))
   await withoutWebGL(page)
-  await page.goto('/')
+  await page.goto('./')
   await expect(page.locator('.cover__word svg')).toBeVisible()
   await expect(page.locator('#scene-hebra svg').first()).toBeVisible()
   // With no grain to move, the controls that move it are not offered.
   for (const control of ['#table', '.panel__foot']) await expect(page.locator(control)).toBeHidden()
-  await expect(page.locator('.caletre__note:visible')).toContainText('El juego necesita WebGL')
+  await expect(page.locator('.caletre__note:visible')).toContainText('The game needs WebGL')
   expect(errors).toEqual([])
 })
 
@@ -246,14 +237,14 @@ test('printed, the words come out drawn and undistorted, and nothing covers anyt
   await page.evaluate(() => document.documentElement.style.setProperty('width', '760px'))
   await page.setViewportSize({ width: 760, height: 1080 })
   expect(await page.locator('canvas').evaluateAll((all) => all.filter((e) => getComputedStyle(e).display !== 'none').length), 'the grain is not printed').toBe(0)
-  const [text, word, next] = await Promise.all(['.cover__text', '.cover__word path', '#proposito'].map(async (s) => (await page.locator(s).boundingBox())!))
+  const [text, word, next] = await Promise.all(['.cover__text', '.cover__word path', '#purpose'].map(async (s) => (await page.locator(s).boundingBox())!))
   for (const s of ['.cover__word', '.hebra__path']) await expect(page.locator(s)).toBeVisible()
   expect(word!.width / word!.height).toBeGreaterThan(2.2)
   expect(text!.y).toBeGreaterThan(word!.y + word!.height)
   expect(next!.y).toBeGreaterThan(text!.y + text!.height)
 })
 
-test('at 1440 px the smallest type is still comfortable and no line goes over 70 characters, except where there are only two', async ({ page }) => {
+test('at 1440 px the smallest type is still comfortable and no line goes over 70 characters, except where there are only two', BOTH, async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await openPage(page)
   const paragraphs = await page.evaluate(() =>

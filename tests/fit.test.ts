@@ -21,7 +21,7 @@ describe('fitting the word into its room', () => {
     expect(e.y1).toBeLessThan(785)
   })
 
-  test('never goes past its room, not even the «l» and the «t», which rise higher', () => {
+  test('never goes past its room, not even the “l” and the “t”, which rise higher', () => {
     for (const text of ['acervo', 'caletre']) {
       for (const [width, room] of [[1360, 160], [1360, 240], [1360, 420], [350, 90], [350, 120]] as const) {
         const e = extent(toPolygons(fitWord(text, { ...place, width, room }).outlines, 0.2))
@@ -40,7 +40,7 @@ describe('fitting the word into its room', () => {
     expect(word.height / word.W).toBeCloseTo(3.6, 1)
   })
 
-  test('if the letter comes out short, the stroke gets thinner and the counters of the «e» do not close', () => {
+  test('if the letter comes out short, the stroke gets thinner and the counters of the “e” do not close', () => {
     for (const text of ['acervo', 'caletre']) {
       for (const [width, room] of [[2448, 345], [2448, 220], [3700, 300], [1360, 120], [350, 40]] as const) {
         const { word } = fitWord(text, { ...place, width, room })

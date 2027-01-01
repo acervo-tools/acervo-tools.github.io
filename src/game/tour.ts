@@ -18,7 +18,7 @@ interface Step {
 
 /** The game has already left these ways of working, or has gone on to another pile. */
 const past = (game: Game, ...modes: Mode[]): boolean => game.round > 1 || (game.mode !== null && !modes.includes(game.mode))
-/** What was delegated is resolved, even if the answer was «No». */
+/** What was delegated is resolved, even if the answer was “No”. */
 const resolved = (game: Game): boolean => !['idle', 'question', 'plan'].includes(game.task.phase)
 
 const practise = (at: number, score: number): Step => ({ at, done: (game) => past(game, 'learn') || game.score >= score, gesture: () => 'move one' })
